@@ -1,62 +1,99 @@
 # Titik Seduh UAS
 
-Aplikasi Flutter untuk menemukan kafe di Surabaya melalui Surabaya Cafe API. Repositori [ikwfahmi/titik-seduh-uas](https://github.com/ikwfahmi/titik-seduh-uas) memuat pengembangan UAS versi **1.1.0+2**, melanjutkan project [Titik Seduh UTS](https://github.com/ikwfahmi/titik-seduh). Pengguna dapat menelusuri kafe, menyimpan favorit, melihat jarak dari lokasi perangkat, dan mengatur rencana kunjungan.
+Aplikasi Flutter untuk menelusuri kafe Surabaya, menyimpan favorit, melihat perkiraan jarak, dan mengatur kunjungan dengan pengingat lokal. Versi **1.1.0+2** pada repositori [ikwfahmi/titik-seduh-uas](https://github.com/ikwfahmi/titik-seduh-uas) melanjutkan project [Titik Seduh UTS](https://github.com/ikwfahmi/titik-seduh).
 
-## Pengembangan UAS
+## Tampilan aplikasi UAS
 
-Versi 1.1.0 melanjutkan project UTS dengan lokasi perangkat, perkiraan jarak garis lurus, pengurutan **Terdekat**, serta halaman **Rencana Ngopi**. Dari Detail, pilih **Atur kunjungan**, tentukan tanggal/waktu mendatang, lalu simpan. Rencana dapat diubah, dihapus dengan konfirmasi, dan dibuka petanya. Snapshot nama/alamat kafe membuat rencana tetap terbaca ketika API gagal.
+Screenshot berikut diambil dari aplikasi Android pada emulator **API 34**, menggunakan data API asli. Lokasi emulator digunakan untuk pengujian jarak.
 
-**Gunakan lokasi saya** mengambil satu posisi ketika diminta; **Perbarui lokasi** memperbaruinya. Posisi tidak dilacak di latar belakang dan tidak dikirim ke API kafe. Dataset tetap hanya kafe Surabaya, termasuk saat pengguna berada di kota lain. Jarak bukan jarak rute atau estimasi waktu perjalanan. Kafe tanpa koordinat valid tetap ditampilkan dan ditempatkan terakhir pada urutan Terdekat.
+| Lokasi dan kafe terdekat | Atur kunjungan |
+| --- | --- |
+| ![Daftar kafe Android dengan pengurutan Terdekat dan jarak dari lokasi perangkat](docs/screenshots/uas-01-terdekat-android.png) | ![Editor tanggal, waktu, dan pengingat kunjungan pada Android](docs/screenshots/uas-02-editor-android.png) |
 
-Pengingat lokal tersedia pada Android/iOS, dengan izin diminta saat menyimpan rencana yang menggunakan notifikasi. Penolakan izin tidak menghapus rencana. Android memakai alarm inexact, sehingga penghematan daya atau perangkat mati dapat menunda pengingat. Force-stop menghentikan pengingat sampai aplikasi dibuka kembali; saat dibuka, jadwal mendatang dipasang ulang dengan ID yang sama. Browser menyimpan rencana dan mendukung lokasi pada HTTPS/localhost, tetapi tidak menyediakan notifikasi terjadwal.
+| Rencana Ngopi | Notifikasi kunjungan |
+| --- | --- |
+| ![Rencana kunjungan tersimpan dengan aksi ubah jadwal dan buka peta](docs/screenshots/uas-03-rencana-android.png) | ![Pengingat Titik Seduh diterima di panel notifikasi Android](docs/screenshots/uas-04-notifikasi-android.png) |
 
-Laporan UAS melanjutkan laporan UTS dengan penjelasan tambahan lokasi, jarak, Rencana Ngopi, dan notifikasi. PDF UTS/UAS, sumber laporan, serta pembangun PDF disimpan lokal dan tidak diunggah ke GitHub. Dokumentasi implementasi, tangkapan layar aplikasi, dan bukti runtime tetap tersedia di repositori ini, termasuk [docs/PENGUJIAN.md](docs/PENGUJIAN.md).
+Notifikasi pada screenshot diterima ketika aplikasi berada di latar belakang. Mengetuknya membuka halaman Rencana. Waktu pengiriman mengikuti kebijakan sistem; alarm Android tidak menjamin ketepatan sampai detik tertentu.
 
-## Fitur utama
+### Tampilan web
 
-- Daftar kafe dinamis dari API, menampilkan nama, kategori, wilayah, rating, jumlah ulasan, dan harga.
-- Pencarian berdasarkan nama, alamat, wilayah, atau kategori tanpa mengirim ulang HTTP.
-- Filter wilayah berdasarkan data API, rating minimal 4, serta informasi buka 24 jam.
-- Pengurutan berdasarkan ulasan terbanyak, rating tertinggi, nama A–Z, atau Terdekat setelah lokasi diperoleh.
-- Halaman detail berisi alamat, informasi jam, fasilitas, sumber dan tanggal verifikasi data.
-- Favorit yang tersimpan secara lokal dan tetap tersedia setelah aplikasi ditutup. Data lengkap kafe tetap memerlukan internet.
-- Halaman Rencana Ngopi dengan jadwal kunjungan, edit/hapus, penyimpanan lokal, dan pengingat pada platform yang didukung.
-- Tombol Google Maps menggunakan URL dari API atau koordinat sebagai cadangan.
-- `FutureBuilder` menangani loading, sukses, respons kosong, dan error. Tersedia tombol coba lagi, muat ulang, serta tarik untuk memuat ulang.
-- Layout ponsel dan grid pada layar lebar, termasuk dukungan ukuran teks besar.
+![Titik Seduh UAS pada layar web lebar, menampilkan pencarian, filter, kontrol lokasi, dan navigasi Rencana](docs/screenshots/uas-07-web-lebar.png)
 
-## Tampilan
+Versi web mendukung pencarian, lokasi browser yang diizinkan, Favorit, dan penyimpanan Rencana. Pengingat sistem terjadwal tidak tersedia pada browser. Screenshot web dan bukti interaksi terbaru dicatat pada [hasil pengujian](docs/PENGUJIAN.md).
+
+<details>
+<summary>Dokumentasi fitur dasar dari tahap UTS</summary>
 
 | Jelajahi | Pencarian | Detail | Favorit |
 | --- | --- | --- | --- |
-| ![Beranda](docs/screenshots/01-beranda-android.png) | ![Pencarian](docs/screenshots/03-pencarian-android.png) | ![Detail](docs/screenshots/04-detail-android.png) | ![Favorit](docs/screenshots/05-favorit-android.png) |
+| ![Beranda tahap UTS](docs/screenshots/01-beranda-android.png) | ![Pencarian tahap UTS](docs/screenshots/03-pencarian-android.png) | ![Detail kafe tahap UTS](docs/screenshots/04-detail-android.png) | ![Favorit tahap UTS](docs/screenshots/05-favorit-android.png) |
 
-Tangkapan layar di atas mendokumentasikan fitur UTS pada emulator Android API 34 menggunakan data API sebenarnya. Bukti fitur UAS tersedia pada [catatan pengujian](docs/PENGUJIAN.md) dan [tangkapan layar](docs/screenshots/). UI kartun memakai warna krem/cokelat dan ilustrasi gerobak serta cangkir kopi yang digambar langsung menggunakan CustomPainter. Ilustrasi bersifat dekoratif; API tidak menyediakan foto kafe.
+Screenshot ini mendokumentasikan tahap UTS. Fungsi dasarnya diteruskan pada versi UAS, dengan navigasi Rencana dan kontrol lokasi seperti pada galeri utama di atas.
+
+</details>
+
+Antarmuka mempertahankan warna krem, cokelat, terakota, serta ilustrasi gerobak dan cangkir kopi dari UTS. Ilustrasi digambar secara lokal menggunakan `CustomPainter` dan bersifat dekoratif; API tidak menyediakan foto kafe.
+
+## Perubahan dari UTS ke UAS
+
+| Bagian | UTS | UAS |
+| --- | --- | --- |
+| Penelusuran | API, pencarian, filter, Detail, Favorit, Google Maps | Dipertahankan |
+| Lokasi | Tautan lokasi tujuan | Ditambah satu posisi perangkat atas tindakan pengguna |
+| Jarak dan pengurutan | Ulasan, rating, nama | Ditambah perkiraan jarak garis lurus dan urutan **Terdekat** |
+| Halaman | Jelajahi, Favorit, Detail | Ditambah **Rencana Ngopi** |
+| Jadwal kunjungan | Belum tersedia | Buat, baca, ubah, dan hapus rencana dengan penyimpanan lokal |
+| Pengingat | Belum tersedia | Notifikasi lokal pada platform yang didukung |
+| Ketahanan rencana | Belum tersedia | Snapshot informasi kafe tetap terbaca ketika API gagal |
+
+PDF UTS/UAS, sumber laporan, dan pembangun PDF disimpan lokal tanpa diunggah ke GitHub. Repositori ini memuat source aplikasi, [dokumentasi implementasi](docs/IMPLEMENTASI.md), [hasil pengujian](docs/PENGUJIAN.md), dan [screenshot](docs/screenshots/).
+
+## Cara menggunakan
+
+1. Buka **Jelajahi**, cari nama/alamat kafe, lalu gunakan filter wilayah, **Rating 4+**, atau **Buka 24 jam** sesuai kebutuhan. Pencarian juga mencakup wilayah dan kategori.
+2. Pilih **Gunakan lokasi saya** dan izinkan lokasi untuk melihat jarak serta urutan **Terdekat**. **Perbarui lokasi** mengambil posisi baru; lokasi tidak diperbarui otomatis saat pengguna bergerak.
+3. Buka Detail untuk membaca alamat, jam, fasilitas, harga, dan rating. Ikon simpan memasukkan kafe ke **Favorit**; tombol peta membuka Google Maps.
+4. Pilih **Atur kunjungan**, tentukan tanggal/waktu mendatang, pilih penggunaan pengingat, lalu **Simpan rencana**. Izin notifikasi diminta ketika menyimpan rencana yang memakai pengingat.
+5. Buka **Rencana** untuk melihat jadwal, **Ubah jadwal**, **Buka peta**, atau hapus dengan konfirmasi. Satu kafe memiliki paling banyak satu rencana; mengatur ulang kunjungannya memperbarui jadwal yang sama.
+
+Penolakan izin lokasi tetap memungkinkan pencarian biasa. Penolakan izin notifikasi tetap menyimpan rencana, dengan status pengingat belum aktif. Kondisi loading, error, hasil kosong, dan kegagalan penyimpanan ditampilkan melalui pesan serta tindakan yang sesuai.
+
+## Platform dan penyimpanan
+
+| Platform | Kemampuan | Status pemeriksaan |
+| --- | --- | --- |
+| Android | Penelusuran, Favorit, GPS, Rencana, dan pengingat lokal | APK debug/release dan runtime emulator API 34 diperiksa |
+| Web | Penelusuran, Favorit, lokasi pada HTTPS/localhost, dan Rencana; tanpa pengingat terjadwal | Build dan runtime Chromium diperiksa |
+| iOS | Konfigurasi lokasi dan notifikasi telah disiapkan | Build/runtime belum diuji |
+
+Lokasi diambil satu kali atas tindakan pengguna, hanya dipakai di memori, tidak dilacak di latar belakang, dan tidak dikirim ke API kafe. Dataset tetap hanya kafe Surabaya. Jarak merupakan perkiraan garis lurus, bukan jarak rute atau waktu perjalanan; kafe tanpa koordinat valid ditempatkan terakhir pada urutan Terdekat.
+
+Favorit menyimpan ID kafe; data lengkapnya tetap memerlukan API. Rencana menyimpan snapshot minimum kafe dan waktu UTC, lalu menampilkan jadwal menurut zona perangkat. Rencana dapat dibaca, diubah, dan dihapus ketika API gagal. Penyimpanan ini tidak menyediakan cache seluruh daftar kafe, akun, sinkronisasi antarperangkat, atau backup server. Menghapus data aplikasi/browser dapat menghapus Favorit dan Rencana.
+
+Android memakai `inexactAllowWhileIdle`, sehingga penghematan daya dapat menunda pengingat. Force-stop menghentikan alarm sampai aplikasi dibuka kembali; rencana mendatang dengan pengingat dipilih dan izin aktif dipasang ulang memakai ID yang sama. Mengubah atau menghapus rencana membatalkan alarm sebelumnya. Tidak diperlukan izin background location atau exact alarm.
 
 ## Teknologi dan package
 
-| Teknologi | Versi project | Fungsi |
+Lingkungan pemeriksaan terakhir: **Flutter 3.50.2 stable** dan **Dart 3.14.2**. Gunakan SDK tersebut untuk mengikuti hasil build yang telah diverifikasi. Batas SDK Dart pada `pubspec.yaml` adalah `^3.13.5`; versi dependency yang tepat dicatat pada `pubspec.lock`.
+
+| Package | Batas versi project | Fungsi |
 | --- | --- | --- |
-| Flutter | Diuji pada 3.50.2 stable | GUI Material 3, navigasi, FutureBuilder |
-| Dart | SDK ^3.13.5 | Model, Future, async/await, filter dan sort |
-| http | ^1.6.0 | Permintaan HTTP GET dan pengujian MockClient |
-| shared_preferences | ^2.5.6 | Penyimpanan favorit dan rencana kunjungan |
+| material_ui | ^1.12.0 | Material, navigasi, dan komponen antarmuka |
+| flutter_localizations | Flutter SDK | Pemilih tanggal/waktu berbahasa Indonesia |
+| http | ^1.6.0 | HTTP GET dan MockClient untuk pengujian |
+| shared_preferences | ^2.5.6 | Favorit dan rencana lokal |
 | url_launcher | ^6.3.3 | Membuka Google Maps |
-| geolocator | ^14.1.2 | Izin dan GPS perangkat |
+| geolocator | ^14.1.2 | Izin dan posisi perangkat |
 | flutter_local_notifications | ^21.0.0 | Pengingat lokal Android/iOS |
-| timezone | ^0.11.2 | Instant UTC untuk alarm |
-| material_ui | ^1.12.0 | Material resmi dan lokalisasi pada SDK terbaru |
-| flutter_test | Flutter SDK | Unit test dan widget test |
-| flutter_lints | ^6.0.0 | Analisis kualitas kode |
+| timezone | ^0.11.2 | Instant UTC untuk penjadwalan |
+| flutter_test / flutter_lints | Flutter SDK / ^6.0.0 | Unit/widget test dan analisis kode |
 
-Implementasi Android `shared_preferences_android` memakai versi **2.5.3** pada lockfile, yang memuat perbaikan startup build release. Hindari mengembalikan lockfile ke 2.5.0.
-
-Versi dependency yang tepat disimpan dalam `pubspec.lock`. Versi UAS diuji pada Flutter **3.50.2** / Dart **3.14.2**. Tidak memerlukan API key, akun, atau backend tambahan.
+`shared_preferences_android` tetap dikunci pada **2.5.3** di lockfile setelah perbaikan startup APK release. Aplikasi tidak memerlukan API key, akun, atau backend tambahan.
 
 ## Menjalankan aplikasi
 
-1. Pasang Flutter stable yang mendukung Dart 3.13.5 atau lebih baru, Android SDK, dan emulator/perangkat Android dengan USB debugging.
-2. Unduh project dan jalankan:
+Siapkan Flutter **3.50.2**, Android SDK, serta emulator/perangkat Android untuk target Android. Gunakan Chrome untuk target web. Repositori bersifat privat; akun GitHub yang dipakai perlu memiliki akses.
 
 ```bash
 git clone https://github.com/ikwfahmi/titik-seduh-uas.git
@@ -67,17 +104,28 @@ flutter devices
 flutter run
 ```
 
-Untuk menjalankan pada Chrome:
+Untuk Chrome:
 
 ```bash
 flutter run -d chrome
 ```
 
-Aplikasi memerlukan koneksi internet untuk mengambil daftar kafe dan membuka peta. Manifest utama memuat INTERNET, ACCESS_COARSE_LOCATION, ACCESS_FINE_LOCATION, POST_NOTIFICATIONS, dan RECEIVE_BOOT_COMPLETED. Izin lokasi/notifikasi diminta saat fiturnya digunakan, tanpa background location atau exact alarm. Desugaring diperlukan untuk alarm Android; konfigurasinya sudah ada pada Gradle.
-
-Konfigurasi awal iOS memuat alasan izin lokasi dan delegate notifikasi, tetapi build/runtime iOS belum diuji. Untuk Swift Package Manager dapat memakai `BYPASS_PERMISSION_LOCATION_ALWAYS=1 flutter build ios` sesuai dokumentasi geolocator agar izin lokasi selalu aktif tidak ikut dibutuhkan.
+Koneksi internet diperlukan untuk mengambil daftar kafe dan membuka peta. Manifest utama Android memuat INTERNET, ACCESS_COARSE_LOCATION, ACCESS_FINE_LOCATION, POST_NOTIFICATIONS, dan RECEIVE_BOOT_COMPLETED. Konfigurasi desugaring untuk alarm sudah tersedia pada Gradle. Izin lokasi/notifikasi diminta saat fiturnya digunakan.
 
 ## Build dan pengujian
+
+Hasil pemeriksaan **7 Desember 2026**:
+
+| Pemeriksaan | Hasil |
+| --- | --- |
+| `flutter analyze` | Tidak ada isu analisis |
+| `flutter test` | Seluruh **56 test lulus** |
+| Service produksi dengan API asli | 874 kafe dari lima wilayah berhasil diproses |
+| Android debug/release dan Flutter Web | Build berhasil |
+| Runtime Android | GPS, persistensi, edit/hapus, pengiriman dan ketukan notifikasi, serta Google Maps diperiksa |
+| Runtime Chromium | Pencarian/filter tanpa GET tambahan, reload Rencana, API 503, layar 320/1100 px, serta keyboard diperiksa |
+
+Jumlah kafe mengikuti respons API pada saat pemeriksaan dan dapat berubah. Pengujian iOS dan ponsel fisik belum dilakukan. Langkah, bukti, dan batas pemeriksaan tersedia di [docs/PENGUJIAN.md](docs/PENGUJIAN.md).
 
 ```bash
 flutter analyze
@@ -88,32 +136,24 @@ flutter build apk --release
 flutter build web --no-web-resources-cdn
 ```
 
-APK debug dihasilkan di `build/app/outputs/flutter-apk/app-debug.apk`; APK release di `build/app/outputs/flutter-apk/app-release.apk`. Build release masih memakai debug signing bawaan untuk pengembangan; siapkan signing key sendiri jika akan diterbitkan ke Play Store.
-
-Hasil pengujian dan langkah reproduksi tersedia di [docs/PENGUJIAN.md](docs/PENGUJIAN.md).
+APK dihasilkan pada `build/app/outputs/flutter-apk/app-debug.apk` dan `build/app/outputs/flutter-apk/app-release.apk`. Build release masih menggunakan debug signing untuk pengembangan; signing distribusi belum disiapkan. Output web berada pada `build/web/`.
 
 ## API dan alur data
 
-Endpoint: [GET /api/cafes](https://surabaya-cafe-api.vercel.app/api/cafes).
-
-```bash
-curl https://surabaya-cafe-api.vercel.app/api/cafes
-```
-
-Respons berupa **array JSON langsung**, tanpa pembungkus `data`. Saat diperiksa pada 23 Oktober 2026, API mengembalikan 874 kafe pada lima wilayah Surabaya. Jumlah tersebut dapat berubah; aplikasi menghitung jumlah dari respons terbaru.
+Sumber data: [Surabaya Cafe API, GET /api/cafes](https://surabaya-cafe-api.vercel.app/api/cafes). Respons berupa **array JSON langsung**, tanpa pembungkus `data`.
 
 ```text
-Halaman dibuka / muat ulang
-  → CafeService.fetchCafes()
-  → HTTP GET, batas waktu 25 detik, pemeriksaan status 200
-  → decode UTF-8 dan JSON
-  → Cafe.fromJson() untuk setiap elemen
-  → FutureBuilder<List<Cafe>>
-  → filter dan pengurutan lokal
-  → kartu kafe → halaman detail → Google Maps
+Buka halaman / muat ulang
+  -> CafeService.fetchCafes()
+  -> HTTP GET, timeout 25 detik, pemeriksaan status 200
+  -> decode UTF-8 dan JSON
+  -> Cafe.fromJson() untuk setiap elemen
+  -> FutureBuilder<List<Cafe>>
+  -> pencarian, filter, dan pengurutan lokal
+  -> kartu kafe -> Detail -> Google Maps / Atur kunjungan
 ```
 
-`Future` dibuat di `initState` dan diganti hanya ketika pengguna memuat ulang. Pengetikan, filter, perubahan favorit, dan pengurutan berdasarkan lokasi tidak membuat permintaan HTTP tambahan. `Coordinates.distanceTo()` menghitung jarak garis lurus dengan rumus Haversine menggunakan `dart:math`; geolocator menangani izin dan pengambilan GPS. Rencana membaca snapshot lokal secara mandiri dari hasil API. Penjelasan struktur model, contoh JSON, dan cara kerja aplikasi tersedia di [docs/IMPLEMENTASI.md](docs/IMPLEMENTASI.md).
+`Future` dibuat di `initState` dan diganti ketika pengguna memuat ulang. Pengetikan, filter, Favorit, dan pengurutan lokasi tidak membuat GET tambahan. `Coordinates.distanceTo()` menghitung jarak melalui rumus Haversine dengan `dart:math`; geolocator menangani izin serta posisi perangkat. Rencana membaca snapshot lokal secara terpisah dari hasil API.
 
 ## Struktur project
 
@@ -151,8 +191,7 @@ Halaman dibuka / muat ulang
 │   └── superpowers/
 ├── tool/
 │   └── check_api.dart
-├── assets/
-│   └── branding/
+├── assets/branding/
 ├── android/
 ├── ios/
 ├── web/
@@ -162,19 +201,22 @@ Halaman dibuka / muat ulang
 
 ## Batasan data
 
-- Jam operasional merupakan teks dari API, bukan status buka real time. Filter 24 jam hanya mencocokkan teks “24 jam” dan mengecualikan kafe berstatus tutup sementara.
-- Fasilitas, deskripsi, harga, dan atribut lainnya dapat kosong. Aplikasi tidak mengarang informasi pengganti.
-- Beberapa alamat dari API masih berupa kategori tempat. Aplikasi menampilkan data sumber dan menyediakan tautan peta untuk pemeriksaan lebih lanjut.
-- Rating, status verifikasi, dan tanggal verifikasi mengikuti API; badge verifikasi bukan klaim verifikasi mandiri oleh pengembang.
-- Favorit disimpan sebagai ID di perangkat/browser ini, tanpa sinkronisasi antarperangkat dan tanpa cache offline daftar kafe.
-- Rencana menyimpan snapshot minimum kafe dan waktu UTC pada perangkat ini. SharedPreferences cocok untuk kebutuhan lokal sederhana, tanpa transaksi database atau backup server. Browser privat atau menghapus data aplikasi dapat menghapus rencana/favorit.
+- Jam operasional mengikuti teks API, bukan status buka real time. Filter 24 jam mencocokkan teks “24 jam” dan mengecualikan kafe berstatus tutup sementara.
+- Harga, fasilitas, deskripsi, atau informasi lain dapat kosong. Aplikasi tidak mengarang informasi pengganti.
+- Beberapa alamat dari API masih berupa kategori tempat. Data sumber tetap ditampilkan, dengan peta untuk pemeriksaan lebih lanjut.
+- Rating, status verifikasi, dan tanggal verifikasi mengikuti sumber API; badge bukan klaim verifikasi mandiri pengembang.
+- SharedPreferences digunakan untuk penyimpanan lokal sederhana, tanpa transaksi database atau jaminan durabilitas setelah perangkat kehilangan daya.
 
 ## Referensi
 
 - [Flutter: mengambil data dari internet](https://docs.flutter.dev/cookbook/networking/fetch-data)
 - [Flutter: FutureBuilder](https://api.flutter.dev/flutter/widgets/FutureBuilder-class.html)
 - [Dart: asynchronous programming](https://dart.dev/libraries/async/async-await)
-- [Package http](https://pub.dev/packages/http)
-- [Package shared_preferences](https://pub.dev/packages/shared_preferences)
-- [Package url_launcher](https://pub.dev/packages/url_launcher)
+- [http](https://pub.dev/packages/http)
+- [shared_preferences](https://pub.dev/packages/shared_preferences)
+- [url_launcher](https://pub.dev/packages/url_launcher)
+- [geolocator](https://pub.dev/packages/geolocator)
+- [flutter_local_notifications](https://pub.dev/packages/flutter_local_notifications)
+- [timezone](https://pub.dev/packages/timezone)
+- [material_ui](https://pub.dev/packages/material_ui)
 - [Surabaya Cafe API](https://surabaya-cafe-api.vercel.app/)
