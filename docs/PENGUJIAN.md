@@ -1,0 +1,192 @@
+# Hasil pengujian Titik Seduh UAS
+
+Pemeriksaan terbaru: **7 Desember 2026**, Flutter **3.50.2 stable**, Dart **3.14.2**, versi aplikasi **1.1.0+2**. Source pengembangan, dokumentasi teknis, dan bukti runtime UAS berada di repositori terpisah [ikwfahmi/titik-seduh-uas](https://github.com/ikwfahmi/titik-seduh-uas). Laporan UAS melanjutkan laporan UTS dengan tambahan fitur yang diuji di bawah. PDF UTS/UAS, sumber laporan, dan pembangun PDF disimpan lokal tanpa diunggah ke GitHub.
+
+## Hasil otomatis terbaru
+
+| Pemeriksaan pada repositori UAS | Hasil aktual |
+| --- | --- |
+| `flutter analyze` | No issues found |
+| `flutter test` | Seluruh **56 test lulus**, termasuk dua regresi penutupan editor |
+| `dart run tool/check_api.dart` | HTTP dan parsing model berhasil: **874 kafe, lima wilayah** |
+| Review independen source | Tidak ada temuan material yang masih terbuka |
+
+Jumlah kafe mengikuti keadaan API saat pemeriksaan dan dapat berubah. Pemeriksaan API menggunakan CafeService dan Cafe produksi, dengan keluaran:
+
+```text
+HTTP dan parsing model berhasil: 874 kafe, 5 wilayah.
+```
+
+| Kelompok test | Bukti yang diperiksa |
+| --- | --- |
+| Service API dan model | HTTP, UTF-8, parsing JSON, timeout, respons invalid, data opsional, serta URL peta |
+| Lokasi dan pengurutan | Haversine dalam meter, koordinat invalid, antimeridian, filter gabungan, urutan tanpa lokasi, GPS mati/ditolak, dan timeout 20 detik |
+| Favorit dan rencana | Persistensi, muat store baru, edit/hapus, waktu lampau, ID alarm stabil, kegagalan tulis/alarm, pemulihan, serta operasi bersamaan |
+| Batas plugin notifikasi | Instant UTC, ID, payload, mode inexact, dan pembatalan melalui kanal platform yang dikendalikan test |
+| Widget UTS dan UAS | Loading/error/kosong, retry, pencarian tanpa GET tambahan, navigasi/favorit, GPS atas tindakan pengguna, rencana saat API gagal, editor, serta pembukaan Rencana dari event notifikasi |
+| Layout | Lebar 320 dan 1100 px; teks 2× pada daftar/detail serta Rencana/editor |
+
+Sumber test tersedia di [test/](../test/). Fake dan MockClient mengendalikan batas jaringan, penyimpanan, GPS, dan plugin agar kegagalan dapat direproduksi. Pengujian batas plugin memakai kanal tiruan; bukti pengiriman notifikasi Android dicatat terpisah di bawah.
+
+## Build dan pemeriksaan runtime
+
+| Target terbaru | Status | Bukti |
+| --- | --- | --- |
+| Android debug | PASS | Build pada repositori UAS berhasil; dibangun ulang setelah perbaikan Escape |
+| Android release | PASS | Build berhasil; APK terpasang, memuat 874 kafe dan membuka Google Maps |
+| Flutter Web | PASS | Build berhasil, termasuk build ulang setelah perbaikan Escape; interaksi browser diperiksa di bawah |
+
+Build Android sempat terhambat unduhan engine dari Google Storage. Sesi ini menggunakan mirror cache lokal `FLUTTER_STORAGE_BASE_URL=http://127.0.0.1:8766`, berisi artefak Flutter resmi yang sudah tersedia di cache. Server tersebut merupakan sarana build sementara pada mesin pemeriksaan. Perintah normal pada bagian reproduksi menggunakan sumber unduhan bawaan Flutter.
+
+Pemeriksaan Android dilakukan pada emulator **API 34**, menggunakan APK debug dan release. Pemasangan APK hasil build ulang mempertahankan rencana yang disimpan sebelumnya.
+
+| Tindakan runtime yang telah dilakukan | Hasil yang diamati |
+| --- | --- |
+| Membuka aplikasi dengan API asli | Daftar memuat 874 kafe |
+| Menolak izin lokasi | Daftar dan pencarian biasa tetap dapat digunakan |
+| Mengizinkan lokasi saat aplikasi digunakan | Posisi uji lintang -7.2756, bujur 112.7378 menghasilkan Breeze Bean Coffee dengan jarak garis lurus 269 m |
+| Membuka editor, memilih waktu 05.35 WIB, dan menyimpan pengingat | Rencana tersimpan; `dumpsys alarm` menunjukkan alarm Android terdaftar |
+| Membawa aplikasi ke latar belakang melalui HOME | Pengingat tampil sekitar 05.35.50 WIB, sekitar 50 detik setelah jadwal; `dumpsys notification` memuat NotificationRecord paket `com.example.uts`, ID 1, kanal `kunjungan_kafe` |
+| Membuka panel notifikasi | Judul aktual: “Waktunya singgah di Breeze Bean Coffee”, isi: “Kedai Kopi”, mengikuti alamat pada API |
+
+Waktu pengiriman adalah hasil pengamatan satu emulator. Android memakai `inexactAllowWhileIdle`; penundaan sistem tetap mungkin terjadi. Angka di atas tidak menjadi jaminan ketepatan waktu pada perangkat lain.
+
+Screenshot Android aktual disimpan di [screenshots/](screenshots/): `uas-01-terdekat-android.png`, `uas-02-editor-android.png`, `uas-03-rencana-android.png`, dan `uas-04-notifikasi-android.png`. Screenshot UTS tetap memakai nama awal. Screenshot UAS berlabel `web` diperbarui melalui pemeriksaan browser tanggal 7 Desember 2026.
+
+### Pemeriksaan lanjutan dan interaksi
+
+Tabel berikut mencatat hasil tindakan pada runtime. Pemeriksaan keyboard terakhir menggunakan bundle web setelah perbaikan Escape.
+
+| Pemeriksaan lanjutan | Status dan bukti yang diperlukan |
+| --- | --- |
+| Mengetuk notifikasi | PASS: membuka Rencana; kunjungan 05.35 ditandai sudah berlalu |
+| Memasang APK debug baru | PASS: aplikasi terbuka dan rencana 05.35 tetap ada |
+| Restart tanpa Wi-Fi | PASS: setelah force-stop dan dibuka ulang, snapshot rencana 06.38 tetap terbaca; alarm mendatang dipasang ulang |
+| Ubah dan hapus rencana | PASS: jadwal menjadi 06.38 dengan ID 1; Batal mempertahankan rencana, Hapus mengosongkan daftar dan membatalkan alarm aktif |
+| Kontrol daftar dan detail | PASS: pencarian Kollabora, hapus pencarian, wilayah Barat, Rating 4+, 24 jam, Nama A–Z, Favorit, peta Google Maps, serta dialog Tentang bekerja di browser; filter tidak menambah GET |
+| Runtime web | PASS: Chromium memuat 874 kafe; GPS memilih urutan Terdekat dengan satu GET. Buat/reload/edit ke 8 Desember/hapus rencana bekerja; API 503 yang disengaja tetap memungkinkan membaca rencana; editor/daftar muat pada 320 px dan layar lebar |
+| Keyboard pada bundle akhir | PASS: Tab/Shift+Tab berpindah antara input/tombol, Enter membuka Tentang dan editor, Space mengaktifkan navigasi/hapus pencarian, Escape menutup dialog dan editor yang tidak sibuk; fokus mengikuti kontrol aktif |
+
+Pengingat web dinonaktifkan dengan penjelasan batasan platform. Batal pada konfirmasi hapus mempertahankan rencana; Hapus menghilangkannya dari penyimpanan. Console dan page error kosong pada alur normal; error HTTP 503 hanya muncul pada skenario kegagalan yang sengaja disuntikkan.
+
+Pemeriksaan keyboard menemukan `isDismissible: false` menonaktifkan Escape pada editor. Setelah memakai perilaku penutupan bawaan Material, test regresi Escape berubah dari gagal menjadi lulus. Test penyimpanan tertunda membuktikan Escape, sentuhan di luar sheet, dan tombol kembali tetap diblokir oleh PopScope saat proses simpan berlangsung. Keseluruhan 56 test lulus; format 31 berkas Dart diperiksa tanpa perubahan tersisa.
+
+## Dasar UTS dan regresi release terdahulu
+
+UTS mempunyai **29 test lulus** pada Flutter 3.47.7 / Dart 3.13.5, dengan catatan pemeriksaan 23 Oktober 2026. Sebelum pengembangan UAS, 29 test tersebut kembali lulus pada SDK yang dipakai untuk UAS. Fitur pencarian, filter, detail, Favorit, dan peta menjadi dasar yang dipertahankan.
+
+Pada pemeriksaan release UTS, `shared_preferences_android` 2.5.0 mengalami `NoSuchMethodError` saat startup. Pembaruan ke **2.5.3**, yang menyertakan aturan R8 resmi, memperbaiki masalah tersebut. APK release UTS kemudian memuat 874 kafe, membuka Google Maps, dan mempertahankan Favorit setelah aplikasi dibuka ulang. Lockfile UAS tetap memakai 2.5.3. Lihat [changelog plugin](https://pub.dev/packages/shared_preferences_android/changelog). Hasil historis ini dibedakan dari build dan runtime UAS terbaru pada tabel di atas.
+
+## Mengulangi pemeriksaan
+
+Jalankan dari direktori repositori UAS dengan Flutter, Android SDK, emulator API 34, serta koneksi internet yang tersedia:
+
+```bash
+flutter --version
+flutter pub get
+flutter analyze
+flutter test
+dart run tool/check_api.dart
+flutter build apk --debug
+flutter build apk --release
+flutter build web --no-web-resources-cdn
+```
+
+Untuk Android, gunakan perangkat uji yang ditampilkan oleh `adb devices`:
+
+```bash
+adb install -r build/app/outputs/flutter-apk/app-debug.apk
+adb shell am start -n com.example.uts/.MainActivity
+adb emu geo fix 112.7378 -7.2756
+adb shell dumpsys alarm
+adb shell dumpsys notification --noredact
+```
+
+Urutan `geo fix` adalah bujur lalu lintang. Buka Gunakan lokasi saya dan izinkan lokasi untuk menguji hasil GPS; ulangi setelah penolakan izin untuk memeriksa alur kegagalan. Buat rencana beberapa menit mendatang, izinkan pengingat, tekan HOME, lalu periksa panel notifikasi. Ketuk notifikasi, buka ulang aplikasi, ubah jadwal, dan hapus rencana dengan konfirmasi. Catat keadaan aplikasi dan alarm setelah setiap tindakan.
+
+Untuk menjalankan web hasil build pada localhost:
+
+```bash
+python3 -m http.server 8765 --bind 127.0.0.1 --directory build/web
+```
+
+Buka `http://127.0.0.1:8765`, periksa console, lalu jalankan pencarian, filter, detail, Favorit, dan rencana. Muat ulang untuk memeriksa persistensi browser. Web dapat meminta lokasi pada localhost/HTTPS dan menyimpan rencana, tetapi menjelaskan bahwa pengingat sistem terjadwal tidak tersedia.
+
+## Delivery Gate antislop
+
+Mode **DURING** mengikuti pilihan pengguna. Arah tampilan dan navigasi telah disetujui dalam [rancangan UAS](superpowers/specs/2026-12-06-pengembangan-uas-design.md): identitas krem/cokelat/terakota UTS, ilustrasi kopi yang sudah ada, **ENERGY 1 / RHYTHM 2 / MOTION 1**. Tidak ada aset visual baru yang dibuat untuk UAS.
+
+Gate keseluruhan **PASS**. Setiap baris menyebut bukti source, test, atau runtime yang digunakan. Kontrol Flutter dinilai melalui widget Material dan semantics; ketentuan elemen HTML diterapkan pada shell web bila sesuai.
+
+### R-01 sampai R-40
+
+| Aturan | Status | Bukti dan tujuan |
+| --- | --- | --- |
+| R-01, warna/gradien | PASS | [Tema](../lib/theme/app_theme.dart) memakai palet kopi UTS untuk identitas dan hierarki; tidak memakai gradien atau glow. |
+| R-02, copy | PASS | Pencarian karakter em dash pada `lib/` dan `web/` tidak menemukan teks UI tersebut. |
+| R-03, responsif | PASS | [Widget UTS](../test/widget_test.dart) memeriksa 320/1100 px; [widget UAS](../test/uas_widget_test.dart) memeriksa Rencana/editor 320 px dan teks 2× tanpa exception layout. Kontrol menggunakan target sentuh bawaan Material. |
+| R-04, ikon | PASS | Ikon lokasi, kalender, peta, dan bookmark menerangkan fungsi; bintang pada [CafeCard](../lib/widgets/cafe_card.dart) menandai rating API. |
+| R-05, susunan halaman | PASS | [Home](../lib/screens/home_screen.dart) berisi pencarian/filter/hasil, [Detail](../lib/screens/cafe_detail_screen.dart) berisi informasi satu kafe, dan [Rencana](../lib/screens/visit_screen.dart) berisi jadwal; setiap susunan mengikuti isi. |
+| R-06, tipografi | PASS | [Tema](../lib/theme/app_theme.dart) memakai font sistem UTS dengan ukuran judul/isi berbeda. Label kapital singkat di Home berfungsi sebagai identitas bagian; tidak ada font monospace pada UI. |
+| R-07, latar | PASS | [CoffeePattern](../lib/widgets/coffee_art.dart) menggambar biji kopi berkontras rendah pada area ilustrasi, menghubungkan latar dengan domain aplikasi. |
+| R-08, panah tombol | PASS | Tindakan memakai label dan ikon fungsional pada [peta](../lib/widgets/map_button.dart) serta [editor](../lib/widgets/visit_editor.dart); tidak ada panah dekoratif berulang. |
+| R-09, badge | PASS | Chip Home adalah filter interaktif; label verifikasi pada Detail mengikuti sumber API. Tidak ada badge promosi. |
+| R-10, glassmorphism | PASS | Home, kartu, dan editor menggunakan Material/latar solid; source tidak menambahkan blur kaca. |
+| R-11, radius | PASS | [Tema](../lib/theme/app_theme.dart), [CafeCard](../lib/widgets/cafe_card.dart), dan [Rencana](../lib/screens/visit_screen.dart) membedakan radius input 16, kartu 15/18, dan tombol 28. |
+| R-12, bayangan | PASS | Kartu memakai garis pembatas pada source; elevasi dialog/sheet memakai perilaku Material untuk menunjukkan lapisan interaksi. |
+| R-13, glow | PASS | Source tema, screen, dan widget tidak menambahkan efek glow. |
+| R-14, kartu | PASS | CafeCard mengulang format nama/wilayah/rating agar tempat mudah dibandingkan; kartu Rencana menekankan waktu/status. Tujuan konsistensi berasal dari isi direktori dan jadwal. |
+| R-15, CTA | PASS | Label aktual: Gunakan lokasi saya, Atur kunjungan, Simpan rencana, Ubah jadwal, dan Buka peta. |
+| R-16, buzzword | PASS | Teks source menjelaskan pencarian, jarak, dan kunjungan; pemeriksaan `lib/` tidak menemukan slogan AI/marketing generik. |
+| R-17, angka | PASS | Jumlah berasal dari respons CafeService, rating/ulasan dari model, dan jarak dari Haversine; pemeriksaan API aktual menghasilkan 874 kafe/lima wilayah. |
+| R-18, testimoni | PASS | Source tidak menyediakan testimoni, avatar pelanggan, atau identitas pengguna fiktif. |
+| R-19, animasi | PASS | Tidak ada controller animasi dekoratif; transisi Material mempertahankan MOTION 1. Ilustrasi CustomPainter bersifat statis. |
+| R-20, identitas | PASS | Gerobak, cangkir, pola biji kopi, warna kopi, dan istilah Rencana Ngopi membentuk identitas khusus panduan kafe Surabaya. |
+| R-21, mode gelap | PASS | [App](../lib/app.dart) menyediakan satu tema terang sesuai rancangan, tanpa toggle tema. |
+| R-22, ilustrasi | PASS | [CoffeeArt](../lib/widgets/coffee_art.dart) adalah ilustrasi kopi UTS yang diteruskan sesuai rancangan, bukan foto kafe. |
+| R-23, persetujuan/aset | PASS | [Rancangan](superpowers/specs/2026-12-06-pengembangan-uas-design.md) mencatat persetujuan navigasi Jelajahi/Favorit/Rencana dan penerusan aset UTS. |
+| R-24, navigasi | PASS | NavigationBar Home mempunyai tiga tujuan nyata; test membuka Detail, Favorit, dan Rencana, termasuk route dari event notifikasi. |
+| R-25, kontras | PASS | Perhitungan luminansi warna tema: ink/krem 11,20:1; muted/krem 5,62:1; muted/peach 4,75:1; putih/terakota 6,18:1. Pasangan teks informatif eksplisit tersebut memenuhi AA; tulisan pada ilustrasi merupakan bagian dekoratif yang dikecualikan dari semantics. |
+| R-26, kontrol berfungsi | PASS | Pencarian/filter/sort, tiga tab, Detail, peta, Tentang, GPS, editor, simpan/edit/hapus, Batal, dan pengingat diperiksa melalui daftar tindakan runtime di atas serta widget test. |
+| R-27, keadaan UI | PASS | [StateMessage](../lib/widgets/state_message.dart), FutureBuilder Home, status GPS, dan error/sibuk editor menangani kosong/loading/gagal; test memeriksa API error, retry, kosong, serta rencana saat API gagal. |
+| R-28, FAQ | PASS | Tidak ada bagian FAQ pada aplikasi. |
+| R-29, palet | PASS | Krem/cokelat dan aksen terakota menjadi warna utama; peach/tan mendukung ilustrasi, putih dan garis netral memisahkan konten pada [tema](../lib/theme/app_theme.dart). |
+| R-30, orisinalitas | PASS | Rancangan meneruskan identitas Titik Seduh UTS; source memakai direktori kafe dan ilustrasi kopi sendiri tanpa pola produk populer yang ditiru. |
+| R-31, alasan keputusan | PASS | [Rancangan](superpowers/specs/2026-12-06-pengembangan-uas-design.md) mencatat alasan warna, font sistem, urutan jadwal, ikon, dan transisi Material. |
+| R-32, keyboard/fokus | PASS | Chromium: Tab/Shift+Tab berpindah antara input/tombol, Enter/Space mengaktifkan kontrol, Escape menutup Tentang/editor; border fokus input dan kontrol aktif diperiksa. Penutupan saat simpan ditolak pada test regresi. |
+| R-33, implementasi langsung | PASS | Fitur ditulis langsung pada source `lib/`; ilustrasi lokal pada [CoffeeArt](../lib/widgets/coffee_art.dart) dan widget Material membentuk UI aplikasi. |
+| R-34, tema yang dikirim | PASS | Satu AppTheme.light dipakai oleh MaterialApp dan suite layout; tidak ada mode kedua yang belum disiapkan. |
+| R-35, verifikasi penyerahan | PASS | Analyze bersih, 56 test lulus, API asli, build debug/release/web, dan daftar tindakan Android/Chromium di atas berhasil. Console alur normal tidak berisi error; notifikasi Android diterima ketika aplikasi di latar belakang. |
+| R-36, klaim | PASS | Dokumen membedakan hasil terukur, batasan platform, dan pemeriksaan yang menunggu; tidak ada klaim keamanan, sertifikasi, pelanggan, atau performa buatan pada UI. |
+| R-37, arah desain | PASS | Persetujuan dan arah krem/cokelat UTS beserta ketiga dial tercatat dalam rancangan sebelum implementasi. |
+| R-38, konten nyata | PASS | Informasi kafe memakai API; [model](../lib/models/cafe.dart) mempertahankan data opsional yang kosong, dan ilustrasi disebut dekoratif. Data fake terbatas pada test. |
+| R-39, semantics/affordance | PASS | Tombol Material berlabel/tooltip, field berlabel, error liveRegion, ilustrasi ExcludeSemantics. Pohon aksesibilitas browser mengenali tombol/input/tab dan fokus keyboard bekerja. Shell memakai `lang="id"`, title, script async, tanpa pembatasan zoom; tag HTML kontrol/landmark tidak langsung berlaku pada widget Flutter. |
+| R-40, mekanisme performa | PASS | CoffeeArt/CoffeeCartArt memakai SizedBox berdimensi; ilustrasi dibuat lokal tanpa unduhan hero. Shell memuat bootstrap async dan tidak menambahkan script pihak ketiga yang memblokir render. `img`/video/iframe/fetchpriority tidak berlaku pada ilustrasi canvas. Lighthouse/Core Web Vitals **tidak diukur**. |
+
+### Liveliness
+
+| Pemeriksaan | Status | Bukti |
+| --- | --- | --- |
+| Dial eksplisit | PASS | ENERGY 1 / RHYTHM 2 / MOTION 1 tercatat dalam rancangan. |
+| Konsisten dengan dial | PASS | Warna hangat tenang, susunan berbeda untuk daftar/detail/jadwal, dan ilustrasi statis dengan transisi Material. |
+| Fokus tiap layar | PASS | Home menekankan pencarian/hasil; Detail menekankan nama dan tindakan kunjungan; Rencana menekankan jadwal/status. Struktur terlihat pada source masing-masing screen. |
+| Ruang sebagai struktur | PASS | Padding bagian, jarak judul/isi, Divider kartu, dan Wrap kontrol pada source memisahkan tugas serta mengakomodasi layar sempit. |
+| Aksen disengaja | PASS | Terakota menonjolkan tindakan/status penting, dengan latar krem dan teks cokelat. |
+| Motif identitas | PASS | Cangkir, gerobak, dan pola biji kopi di CoffeeArt diteruskan dari UTS. |
+| Design Read sebelum implementasi | PASS | Rancangan yang disetujui menjelaskan identitas, tiga dial, dan alasan tata letak sebelum pengembangan. |
+
+### Craftsmanship C-1 sampai C-5
+
+| Prinsip | Status | Bukti |
+| --- | --- | --- |
+| C-1, keputusan bertujuan | PASS | Alasan warna, font, ikon, dan daftar jadwal tercatat pada rancangan dan aturan R-01/R-04/R-06/R-14/R-31. |
+| C-2, fungsi lengkap | PASS | Alur dan kontrol pada R-26/R-35 mempunyai hasil runtime yang dicatat; penutupan keyboard diperbaiki dan diuji regresi. |
+| C-3, isi menentukan susunan | PASS | Bagian aplikasi berasal dari pencarian kafe, informasi kafe, Favorit, dan rencana kunjungan; tidak ada bagian marketing pengisi. |
+| C-4, ketahanan | PASS | Test kosong/loading/error, API gagal, 320/1100 px, dan teks 2× lulus; runtime offline, keyboard, persistensi, serta kegagalan API diperiksa. |
+| C-5, bukti klaim | PASS | Hasil API, 56 test, status build, serta waktu notifikasi dipisahkan menurut bukti; fake diberi lingkup test dan tidak disajikan sebagai data produksi. |
+
+## Batas pemeriksaan
+
+Target runtime adalah emulator Android API 34 dan Flutter Web. Build/runtime iOS, macOS, Windows, serta pengujian pada ponsel fisik belum dilakukan. Konfigurasi iOS disiapkan pada source. Pengingat browser terjadwal tidak diimplementasikan.
+
+Jarak merupakan garis lurus menuju dataset kafe Surabaya. Favorit/rencana hanya tersimpan pada perangkat atau browser yang sama. Pemeriksaan source dan widget membantu menilai keterbacaan serta semantics, tetapi tidak menjadi audit aksesibilitas menyeluruh. Tidak ada pengukuran performa lapangan, audit backend API, atau jaminan kebenaran isi data penyedia API.
