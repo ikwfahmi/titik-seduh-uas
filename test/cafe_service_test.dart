@@ -49,6 +49,18 @@ void main() {
     addTearDown(service.close);
     expect(await service.fetchCafes(), isEmpty);
   });
+  test('a repeated category is not a street address', () {
+    final cafe = Cafe.fromJson({
+      'id': 7,
+      'name': 'Breeze Bean Coffee',
+      'area': 'Surabaya Pusat',
+      'category': 'Kedai Kopi',
+      'address': ' kedai kopi ',
+    });
+    expect(cafe.category, 'Kedai Kopi');
+    expect(cafe.address, isEmpty);
+    expect(cafe.areaLabel, 'Surabaya Pusat');
+  });
   for (final status in [404, 429, 500]) {
     test('HTTP $status produces a readable API error', () async {
       final service = CafeService(

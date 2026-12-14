@@ -31,6 +31,10 @@ class FavoritesStore extends ChangeNotifier {
       if (!success) throw StateError('Favorit belum berhasil disimpan.');
       _ids = updated;
       notifyListeners();
+    } catch (_) {
+      // SharedPreferences mengubah cache sebelum hasil tulis diketahui.
+      await _preferences.reload();
+      rethrow;
     } finally {
       _saving = false;
     }

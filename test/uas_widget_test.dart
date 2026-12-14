@@ -156,6 +156,36 @@ void main() {
     expect(find.text('Belum ada rencana ngopi'), findsOneWidget);
   });
 
+  testWidgets(
+    'plans can be edited from Favorites navigation during an API error',
+    (tester) async {
+      const cafe = Cafe(id: 10, name: 'Kafe Tersimpan');
+      final date = DateTime.now().add(const Duration(days: 2));
+      final scheduled = DateTime(date.year, date.month, date.day, 10, 30);
+      await visits.save(cafe, scheduled, remind: false);
+      await launch(tester, status: 503);
+      await tester.tap(find.text('Favorit'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Rencana'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Ubah jadwal'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byType(Switch));
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(find.text('Simpan rencana'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Simpan rencana'));
+      await tester.pumpAndSettle();
+      expect(find.text('Pengingat terjadwal'), findsOneWidget);
+      final reopened = await VisitStore.load(
+        notifications: FakeNotifications(),
+      );
+      expect(reopened.plans.single.scheduledAt.toLocal(), scheduled);
+      expect(reopened.plans.single.remind, isTrue);
+      expect(requests, 1);
+    },
+  );
+
   testWidgets('empty plans lead to a cafe and back with the saved visit', (
     tester,
   ) async {
@@ -197,6 +227,8 @@ void main() {
     await tester.tap(find.text('Simpan rencana'));
     await tester.pumpAndSettle();
     expect(visits.plans.single.cafe.id, 1);
+    final saved = visits.plans.single.scheduledAt;
+    expect(saved.microsecondsSinceEpoch % Duration.microsecondsPerMinute, 0);
     expect(visits.isScheduled(visits.plans.single), isTrue);
     await tester.tap(find.byType(BackButton));
     await tester.pumpAndSettle();

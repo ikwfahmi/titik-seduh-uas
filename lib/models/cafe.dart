@@ -44,12 +44,15 @@ class Cafe {
       throw const FormatException('ID atau nama kafe tidak valid.');
     }
     final rating = _number(json['gmaps_rating']);
+    final category = _text(json['category']);
+    final address = _text(json['address']);
     return Cafe(
       id: id,
       name: name,
-      category: _text(json['category']),
+      category: category,
       area: _text(json['area']),
-      address: _text(json['address']),
+      // Sebagian entri API mengulang kategori pada kolom alamat.
+      address: address.toLowerCase() == category.toLowerCase() ? '' : address,
       priceRange: _text(json['price_range']),
       description: _text(json['description']),
       openingHours: _text(json['opening_hours']),

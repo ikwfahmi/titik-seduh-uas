@@ -127,6 +127,36 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('0 tempat ditemukan · Ulasan terbanyak'), findsOneWidget);
   });
+  testWidgets('the home summary counts distinct nonempty areas after reload', (
+    tester,
+  ) async {
+    var requests = 0;
+    const changed = '''[
+      {"id":1,"name":"Taman","area":"Barat"},
+      {"id":2,"name":"Sudut","area":"Barat"},
+      {"id":3,"name":"Kopi"}
+    ]''';
+    await launch(
+      tester,
+      MockClient(
+        (_) async => http.Response(++requests == 1 ? payload : changed, 200),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.textContaining('2 tempat · 2 wilayah'), findsOneWidget);
+    await tester.ensureVisible(find.text('Timur'));
+    await tester.tap(find.text('Timur'));
+    await tester.pumpAndSettle();
+    expect(find.text('1 tempat ditemukan · Ulasan terbanyak'), findsOneWidget);
+    await tester.ensureVisible(find.byTooltip('Muat ulang data'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Muat ulang data'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('3 tempat · 1 wilayah'), findsOneWidget);
+    expect(find.text('3 tempat ditemukan · Ulasan terbanyak'), findsOneWidget);
+    expect(find.text('Timur'), findsNothing);
+    expect(requests, 2);
+  });
   testWidgets('detail route, save favorite, return and view collection', (
     tester,
   ) async {

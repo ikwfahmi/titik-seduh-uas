@@ -40,9 +40,14 @@ class _VisitEditorState extends State<_VisitEditor> {
     super.initState();
     final previous = widget.visits.forCafe(widget.cafe.id);
     final now = DateTime.now();
-    _selected = previous != null && previous.scheduledAt.isAfter(now)
-        ? previous.scheduledAt.toLocal()
-        : now.add(const Duration(hours: 1));
+    final existing = previous?.scheduledAt.toLocal().copyWith(
+      second: 0,
+      millisecond: 0,
+      microsecond: 0,
+    );
+    _selected = existing != null && existing.isAfter(now)
+        ? existing
+        : DateTime(now.year, now.month, now.day, now.hour + 1, now.minute);
     _remind =
         widget.visits.notifications.supported && (previous?.remind ?? true);
   }

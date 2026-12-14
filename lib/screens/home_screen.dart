@@ -80,7 +80,11 @@ class _HomeScreenState extends State<HomeScreen> {
       _cafes = request;
     });
     try {
-      await request;
+      final cafes = await request;
+      if (!mounted || _cafes != request) return;
+      if (_area != null && !cafes.any((cafe) => cafe.area == _area)) {
+        setState(() => _area = null);
+      }
     } catch (_) {
       /* Error ditampilkan oleh FutureBuilder. */
     }
@@ -201,6 +205,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                         loading || snapshot.hasError
                                             ? null
                                             : cafes.length,
+                                        areas.length,
                                       )
                                     else ...[
                                       const Text(
@@ -654,7 +659,7 @@ class _HomeScreenState extends State<HomeScreen> {
         onPressed: () => showAboutDialog(
           context: context,
           applicationName: 'Titik Seduh',
-          applicationVersion: '1.1.0',
+          applicationVersion: '1.1.1',
           applicationIcon: const Icon(
             Icons.local_cafe_rounded,
             size: 36,
@@ -676,9 +681,10 @@ class _HomeScreenState extends State<HomeScreen> {
     ],
   );
 
-  Widget _hero(int? count) => LayoutBuilder(
+  Widget _hero(int? count, int areaCount) => LayoutBuilder(
     builder: (context, constraints) {
       final wide = constraints.maxWidth >= 600;
+      final coverage = areaCount > 0 ? ' · $areaCount wilayah' : '';
       final copy = Column(
         crossAxisAlignment: wide
             ? CrossAxisAlignment.start
@@ -707,7 +713,7 @@ class _HomeScreenState extends State<HomeScreen> {
           Text(
             count == null
                 ? 'Temukan sudut favoritmu di Surabaya.'
-                : '$count tempat. Lima wilayah.\nSatu tempat untuk menemukan jedamu.',
+                : '$count tempat$coverage.\nSatu tempat untuk menemukan jedamu.',
             textAlign: wide ? TextAlign.left : TextAlign.center,
             style: const TextStyle(
               color: AppTheme.muted,

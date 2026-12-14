@@ -1,6 +1,9 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:shared_preferences_platform_interface/shared_preferences_platform_interface.dart';
 import 'package:uts/services/favorites_store.dart';
+
+import 'visit_store_test.dart' show FailingPreferences;
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -22,4 +25,17 @@ void main() {
     });
     expect((await FavoritesStore.load()).ids, {42});
   });
+  test(
+    'a failed favorite removal keeps the saved selection on reload',
+    () async {
+      final store = await FavoritesStore.load();
+      await store.toggle(42);
+      final saved = await SharedPreferencesStorePlatform.instance.getAll();
+      SharedPreferencesStorePlatform.instance = FailingPreferences(saved)
+        ..fail = true;
+      await expectLater(store.toggle(42), throwsStateError);
+      expect(store.ids, {42});
+      expect((await FavoritesStore.load()).ids, {42});
+    },
+  );
 }
