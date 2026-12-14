@@ -1,6 +1,21 @@
 # Hasil pengujian Titik Seduh UAS
 
-Pemeriksaan terbaru: **7 Desember 2026**, Flutter **3.50.2 stable**, Dart **3.14.2**, versi aplikasi **1.1.0+2**. Source pengembangan, dokumentasi teknis, dan bukti runtime UAS berada di repositori terpisah [ikwfahmi/titik-seduh-uas](https://github.com/ikwfahmi/titik-seduh-uas). Laporan UAS melanjutkan laporan UTS dengan tambahan fitur yang diuji di bawah. PDF UTS/UAS, sumber laporan, dan pembangun PDF disimpan lokal tanpa diunggah ke GitHub.
+Pemeriksaan terakhir dilakukan pada **14 Desember 2026** dengan Flutter **3.50.2 stable**, Dart **3.14.2**, dan aplikasi **1.1.0+2**. Pengujian pada emulator Android API 34 dilakukan pada **7 Desember 2026**.
+
+## Navigasi dari Jelajahi ke Rencana
+
+Pada 14 Desember, Chromium menjalankan versi web pada ukuran 390 × 844 piksel dengan data asli. Terhitung **satu permintaan GET** ke API kafe dengan status HTTP 200 sepanjang enam langkah berikut.
+
+| Langkah dan tindakan | Hasil yang diamati |
+| --- | --- |
+| 1. Buka [Jelajahi](screenshots/uas-08-web-jelajahi.png) | Aplikasi menampilkan 874 tempat dan tiga tab. |
+| 2. Ketuk [Rencana](screenshots/uas-09-web-rencana-kosong.png) | Halaman Rencana ngopi yang kosong menawarkan **Pilih kafe**. |
+| 3. Tekan **Pilih kafe** dan gunakan [lokasi uji](screenshots/uas-05-web-terdekat.png) | Jelajahi terbuka kembali. Urutan Terdekat menempatkan Breeze Bean Coffee di posisi pertama dengan jarak 268 m. |
+| 4. Buka [Detail](screenshots/uas-10-web-detail.png) | Nama, jarak, dan tombol **Atur kunjungan** terlihat. |
+| 5. Buka [editor](screenshots/uas-11-web-editor.png) dan simpan jadwal pukul 14.37 WIB | Pengingat sistem nonaktif di web. Setelah jadwal disimpan, editor tertutup dan Detail terlihat kembali. |
+| 6. Kembali dari Detail dan pilih [Rencana](screenshots/uas-06-web-rencana.png) | Satu kartu Breeze Bean Coffee memuat jadwal 14 Desember 2026 pukul 14.37 WIB, status tanpa pengingat, serta aksi ubah, hapus, dan peta. |
+
+[Pengujian widget](../test/uas_widget_test.dart) mengulangi alur ini memakai data terkendali dan layanan notifikasi tiruan. Pengujian juga memastikan status pengingat dan jumlah GET. Bukti pengiriman notifikasi pada emulator tercantum di bawah.
 
 ## Hasil otomatis terbaru
 
@@ -9,7 +24,6 @@ Pemeriksaan terbaru: **7 Desember 2026**, Flutter **3.50.2 stable**, Dart **3.14
 | `flutter analyze` | No issues found |
 | `flutter test` | Seluruh **56 test lulus**, termasuk dua regresi penutupan editor |
 | `dart run tool/check_api.dart` | HTTP dan parsing model berhasil: **874 kafe, lima wilayah** |
-| Review independen source | Tidak ada temuan material yang masih terbuka |
 
 Jumlah kafe mengikuti keadaan API saat pemeriksaan dan dapat berubah. Pemeriksaan API menggunakan CafeService dan Cafe produksi, dengan keluaran:
 
@@ -32,13 +46,13 @@ Sumber test tersedia di [test/](../test/). Fake dan MockClient mengendalikan bat
 
 | Target terbaru | Status | Bukti |
 | --- | --- | --- |
-| Android debug | PASS | Build pada repositori UAS berhasil; dibangun ulang setelah perbaikan Escape |
-| Android release | PASS | Build berhasil; APK terpasang, memuat 874 kafe dan membuka Google Maps |
-| Flutter Web | PASS | Build berhasil, termasuk build ulang setelah perbaikan Escape; interaksi browser diperiksa di bawah |
+| Android debug | Lulus | 7 Desember, APK terpasang di emulator setelah perbaikan Escape. |
+| Android release | Lulus | 14 Desember, APK berhasil dibangun ulang dengan Gradle dalam mode luring. Pemasangan dan uji peta di emulator dilakukan 7 Desember. |
+| Flutter Web | Lulus | 14 Desember, build berhasil dan alur enam langkah di atas diperiksa di Chromium. |
 
-Build Android sempat terhambat unduhan engine dari Google Storage. Sesi ini menggunakan mirror cache lokal `FLUTTER_STORAGE_BASE_URL=http://127.0.0.1:8766`, berisi artefak Flutter resmi yang sudah tersedia di cache. Server tersebut merupakan sarana build sementara pada mesin pemeriksaan. Perintah normal pada bagian reproduksi menggunakan sumber unduhan bawaan Flutter.
+Pada 7 Desember, unduhan mesin Flutter dari Google Storage sempat terhambat. Artefak resmi Flutter yang sudah tersimpan disajikan melalui server lokal sementara untuk mengisi cache Gradle. Pada 14 Desember, Gradle menggunakan kembali cache tersebut dalam mode luring. Petunjuk untuk menjalankan aplikasi di perangkat lain memakai sumber unduhan bawaan Flutter.
 
-Pemeriksaan Android dilakukan pada emulator **API 34**, menggunakan APK debug dan release. Pemasangan APK hasil build ulang mempertahankan rencana yang disimpan sebelumnya.
+Pemeriksaan Android pada 7 Desember dilakukan pada emulator **API 34**, menggunakan APK debug dan release. Pemasangan APK hasil build ulang mempertahankan rencana yang disimpan sebelumnya.
 
 | Tindakan runtime yang telah dilakukan | Hasil yang diamati |
 | --- | --- |
@@ -51,13 +65,13 @@ Pemeriksaan Android dilakukan pada emulator **API 34**, menggunakan APK debug da
 
 Waktu pengiriman adalah hasil pengamatan satu emulator. Android memakai `inexactAllowWhileIdle`; penundaan sistem tetap mungkin terjadi. Angka di atas tidak menjadi jaminan ketepatan waktu pada perangkat lain.
 
-Screenshot Android aktual disimpan di [screenshots/](screenshots/): `uas-01-terdekat-android.png`, `uas-02-editor-android.png`, `uas-03-rencana-android.png`, dan `uas-04-notifikasi-android.png`. Screenshot UTS tetap memakai nama awal. Screenshot UAS berlabel `web` diperbarui melalui pemeriksaan browser tanggal 7 Desember 2026.
+Screenshot Android aktual disimpan di [screenshots/](screenshots/): `uas-01-terdekat-android.png`, `uas-02-editor-android.png`, `uas-03-rencana-android.png`, dan `uas-04-notifikasi-android.png`. Screenshot UTS tetap memakai nama awal. Gambar web dari alur 14 Desember tercantum pada tabel navigasi di atas.
 
-### Pemeriksaan lanjutan dan interaksi
+### Interaksi di emulator dan Chromium pada 7 Desember 2026
 
 Tabel berikut mencatat hasil tindakan pada runtime. Pemeriksaan keyboard terakhir menggunakan bundle web setelah perbaikan Escape.
 
-| Pemeriksaan lanjutan | Status dan bukti yang diperlukan |
+| Pemeriksaan lanjutan | Hasil pengamatan |
 | --- | --- |
 | Mengetuk notifikasi | PASS: membuka Rencana; kunjungan 05.35 ditandai sudah berlalu |
 | Memasang APK debug baru | PASS: aplikasi terbuka dan rencana 05.35 tetap ada |

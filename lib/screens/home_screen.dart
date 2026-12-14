@@ -662,7 +662,13 @@ class _HomeScreenState extends State<HomeScreen> {
           ),
           children: const [
             Text(
-              'Temukan kafe Surabaya berdasarkan wilayah, rating, dan jarak dari lokasi perangkat. Atur kunjungan di halaman Rencana dengan pengingat notifikasi.\n\nFavorit dan rencana disimpan lokal. Data kafe memerlukan internet. Jarak adalah perkiraan garis lurus.\n\nUAS Pemrograman Mobile\nM. Ikhwan Fahmi · 240605110116\nKelas C · 2026',
+              'Cari kafe di Surabaya, buka detailnya, lalu pilih Atur kunjungan. '
+              'Buka Rencana untuk melihat atau mengubah jadwal.\n\n'
+              'Daftar kafe memerlukan internet. Favorit dan rencana tersimpan '
+              'di perangkat ini. Jarak dihitung secara garis lurus.\n\n'
+              'UAS 2026 · M. Ikhwan Fahmi · 240605110116\n'
+              'Pemrograman Mobile · Kelas C\n'
+              'Praktikum Pemrograman Mobile · Kelas H',
             ),
           ],
         ),

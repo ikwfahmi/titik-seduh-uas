@@ -156,10 +156,15 @@ void main() {
     expect(find.text('Belum ada rencana ngopi'), findsOneWidget);
   });
 
-  testWidgets('detail creates a real persisted plan through the editor', (
+  testWidgets('empty plans lead to a cafe and back with the saved visit', (
     tester,
   ) async {
     await launch(tester);
+    await tester.tap(find.text('Rencana'));
+    await tester.pumpAndSettle();
+    expect(find.text('Belum ada rencana ngopi'), findsOneWidget);
+    await tester.tap(find.text('Pilih kafe'));
+    await tester.pumpAndSettle();
     await tester.scrollUntilVisible(
       find.text('Kafe Jauh'),
       160,
@@ -193,6 +198,14 @@ void main() {
     await tester.pumpAndSettle();
     expect(visits.plans.single.cafe.id, 1);
     expect(visits.isScheduled(visits.plans.single), isTrue);
+    await tester.tap(find.byType(BackButton));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Rencana'));
+    await tester.pumpAndSettle();
+    expect(find.text('Rencana ngopi'), findsOneWidget);
+    expect(find.text('Kafe Jauh'), findsOneWidget);
+    expect(find.text('Pengingat terjadwal'), findsOneWidget);
+    expect(requests, 1);
   });
 
   testWidgets('Escape closes an idle visit editor without saving', (

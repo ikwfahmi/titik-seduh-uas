@@ -51,4 +51,5 @@ app.*.map.json
 # Local coursework reports
 *.pdf
 /docs/LAPORAN_*.md
+/docs/report-assets/
 /tool/build_uas_report.py

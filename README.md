@@ -1,10 +1,24 @@
 # Titik Seduh UAS
 
-Aplikasi Flutter untuk menelusuri kafe Surabaya, menyimpan favorit, melihat perkiraan jarak, dan mengatur kunjungan dengan pengingat lokal. Versi **1.1.0+2** pada repositori [ikwfahmi/titik-seduh-uas](https://github.com/ikwfahmi/titik-seduh-uas) melanjutkan project [Titik Seduh UTS](https://github.com/ikwfahmi/titik-seduh).
+Aplikasi Flutter untuk menelusuri kafe Surabaya, menyimpan favorit, melihat perkiraan jarak, dan mengatur kunjungan dengan pengingat lokal. Versi **1.1.0+2** pada repositori [ikwfahmi/titik-seduh-uas](https://github.com/ikwfahmi/titik-seduh-uas) melanjutkan aplikasi Titik Seduh dari UTS untuk **Pemrograman Mobile kelas C** dan **Praktikum Pemrograman Mobile kelas H**.
 
-## Tampilan aplikasi UAS
+## Halaman baru di UAS
 
-Screenshot berikut diambil dari aplikasi Android pada emulator **API 34**, menggunakan data API asli. Lokasi emulator digunakan untuk pengujian jarak.
+Pilih **Rencana** di bilah navigasi bawah dari **Jelajahi** atau **Favorit**. Jika belum ada jadwal, tombol **Pilih kafe** membawa pengguna kembali ke Jelajahi. Untuk membuat kunjungan pertama, buka Detail sebuah kafe lalu pilih **Atur kunjungan**. Setelah disimpan, tutup Detail dan buka tab **Rencana** untuk melihat jadwal.
+
+| 1. Jelajahi | 2. Rencana kosong | 3. Pilih kafe |
+| --- | --- | --- |
+| ![Tab Jelajahi dengan tiga tujuan navigasi](docs/screenshots/uas-08-web-jelajahi.png) | ![Tombol Pilih kafe pada Rencana kosong](docs/screenshots/uas-09-web-rencana-kosong.png) | ![Breeze Bean Coffee di urutan Terdekat](docs/screenshots/uas-05-web-terdekat.png) |
+
+| 4. Detail | 5. Atur kunjungan | 6. Rencana tersimpan |
+| --- | --- | --- |
+| ![Tombol Atur kunjungan pada Detail](docs/screenshots/uas-10-web-detail.png) | ![Editor jadwal Breeze Bean Coffee](docs/screenshots/uas-11-web-editor.png) | ![Jadwal, status, dan tombol Ubah jadwal pada Rencana](docs/screenshots/uas-06-web-rencana.png) |
+
+Alur ini direkam di Chromium pada 14 Desember 2026 dengan ukuran layar 390 × 844 piksel. Aplikasi mengambil daftar kafe satu kali. Halaman Rencana membaca jadwal dari perangkat sehingga tetap bisa dibuka saat API gagal.
+
+## Tampilan Android
+
+Tangkapan layar berikut diambil dari aplikasi Android pada emulator **API 34**, menggunakan data API asli. Lokasi emulator digunakan untuk pengujian jarak.
 
 | Lokasi dan kafe terdekat | Atur kunjungan |
 | --- | --- |
@@ -14,9 +28,9 @@ Screenshot berikut diambil dari aplikasi Android pada emulator **API 34**, mengg
 | --- | --- |
 | ![Rencana kunjungan tersimpan dengan aksi ubah jadwal dan buka peta](docs/screenshots/uas-03-rencana-android.png) | ![Pengingat Titik Seduh diterima di panel notifikasi Android](docs/screenshots/uas-04-notifikasi-android.png) |
 
-Notifikasi pada screenshot diterima ketika aplikasi berada di latar belakang. Mengetuknya membuka halaman Rencana. Waktu pengiriman mengikuti kebijakan sistem; alarm Android tidak menjamin ketepatan sampai detik tertentu.
+Notifikasi pada screenshot diterima ketika aplikasi berada di latar belakang. Mengetuknya membuka halaman Rencana. Waktu pengiriman mengikuti kebijakan sistem. Alarm Android tidak menjamin ketepatan sampai detik tertentu.
 
-### Tampilan web
+## Tampilan web pada layar lebar
 
 ![Titik Seduh UAS pada layar web lebar, menampilkan pencarian, filter, kontrol lokasi, dan navigasi Rencana](docs/screenshots/uas-07-web-lebar.png)
 
@@ -33,7 +47,7 @@ Screenshot ini mendokumentasikan tahap UTS. Fungsi dasarnya diteruskan pada vers
 
 </details>
 
-Antarmuka mempertahankan warna krem, cokelat, terakota, serta ilustrasi gerobak dan cangkir kopi dari UTS. Ilustrasi digambar secara lokal menggunakan `CustomPainter` dan bersifat dekoratif; API tidak menyediakan foto kafe.
+Antarmuka mempertahankan warna krem, cokelat, terakota, serta ilustrasi gerobak dan cangkir kopi dari UTS. Ilustrasi digambar secara lokal menggunakan `CustomPainter` dan bersifat dekoratif. API tidak menyediakan foto kafe.
 
 ## Perubahan dari UTS ke UAS
 
@@ -47,7 +61,7 @@ Antarmuka mempertahankan warna krem, cokelat, terakota, serta ilustrasi gerobak 
 | Pengingat | Belum tersedia | Notifikasi lokal pada platform yang didukung |
 | Ketahanan rencana | Belum tersedia | Snapshot informasi kafe tetap terbaca ketika API gagal |
 
-PDF UTS/UAS, sumber laporan, dan pembangun PDF disimpan lokal tanpa diunggah ke GitHub. Repositori ini memuat source aplikasi, [dokumentasi implementasi](docs/IMPLEMENTASI.md), [hasil pengujian](docs/PENGUJIAN.md), dan [screenshot](docs/screenshots/).
+Repositori ini memuat kode sumber aplikasi, [dokumentasi implementasi](docs/IMPLEMENTASI.md), [hasil pengujian](docs/PENGUJIAN.md), dan [tangkapan layar](docs/screenshots/).
 
 ## Cara menggunakan
 
@@ -55,7 +69,7 @@ PDF UTS/UAS, sumber laporan, dan pembangun PDF disimpan lokal tanpa diunggah ke 
 2. Pilih **Gunakan lokasi saya** dan izinkan lokasi untuk melihat jarak serta urutan **Terdekat**. **Perbarui lokasi** mengambil posisi baru; lokasi tidak diperbarui otomatis saat pengguna bergerak.
 3. Buka Detail untuk membaca alamat, jam, fasilitas, harga, dan rating. Ikon simpan memasukkan kafe ke **Favorit**; tombol peta membuka Google Maps.
 4. Pilih **Atur kunjungan**, tentukan tanggal/waktu mendatang, pilih penggunaan pengingat, lalu **Simpan rencana**. Izin notifikasi diminta ketika menyimpan rencana yang memakai pengingat.
-5. Buka **Rencana** untuk melihat jadwal, **Ubah jadwal**, **Buka peta**, atau hapus dengan konfirmasi. Satu kafe memiliki paling banyak satu rencana; mengatur ulang kunjungannya memperbarui jadwal yang sama.
+5. Kembali dari Detail dan buka **Rencana** untuk melihat jadwal, **Ubah jadwal**, **Buka peta**, atau hapus dengan konfirmasi. Satu kafe memiliki paling banyak satu rencana. Mengatur ulang kunjungannya memperbarui jadwal yang sama.
 
 Penolakan izin lokasi tetap memungkinkan pencarian biasa. Penolakan izin notifikasi tetap menyimpan rencana, dengan status pengingat belum aktif. Kondisi loading, error, hasil kosong, dan kegagalan penyimpanan ditampilkan melalui pesan serta tindakan yang sesuai.
 
@@ -86,14 +100,15 @@ Lingkungan pemeriksaan terakhir: **Flutter 3.50.2 stable** dan **Dart 3.14.2**. 
 | url_launcher | ^6.3.3 | Membuka Google Maps |
 | geolocator | ^14.1.2 | Izin dan posisi perangkat |
 | flutter_local_notifications | ^21.0.0 | Pengingat lokal Android/iOS |
-| timezone | ^0.11.2 | Instant UTC untuk penjadwalan |
+| timezone | ^0.11.2 | Waktu UTC untuk penjadwalan |
+| shared_preferences_platform_interface | ^2.4.1 | Simulasi kegagalan penyimpanan dalam pengujian |
 | flutter_test / flutter_lints | Flutter SDK / ^6.0.0 | Unit/widget test dan analisis kode |
 
 `shared_preferences_android` tetap dikunci pada **2.5.3** di lockfile setelah perbaikan startup APK release. Aplikasi tidak memerlukan API key, akun, atau backend tambahan.
 
 ## Menjalankan aplikasi
 
-Siapkan Flutter **3.50.2**, Android SDK, serta emulator/perangkat Android untuk target Android. Gunakan Chrome untuk target web. Repositori bersifat privat; akun GitHub yang dipakai perlu memiliki akses.
+Siapkan Flutter **3.50.2**, Android SDK, serta emulator/perangkat Android untuk target Android. Gunakan Chrome untuk target web.
 
 ```bash
 git clone https://github.com/ikwfahmi/titik-seduh-uas.git
@@ -114,16 +129,16 @@ Koneksi internet diperlukan untuk mengambil daftar kafe dan membuka peta. Manife
 
 ## Build dan pengujian
 
-Hasil pemeriksaan **7 Desember 2026**:
+Pemeriksaan **14 Desember 2026** mencakup analisis, pengujian otomatis, API, APK rilis, dan versi web. Hasil emulator Android dan APK debug berasal dari **7 Desember 2026**.
 
 | Pemeriksaan | Hasil |
 | --- | --- |
 | `flutter analyze` | Tidak ada isu analisis |
-| `flutter test` | Seluruh **56 test lulus** |
-| Service produksi dengan API asli | 874 kafe dari lima wilayah berhasil diproses |
+| `flutter test` | Seluruh **56 pengujian lulus**, termasuk navigasi dari Rencana kosong hingga jadwal tersimpan |
+| Permintaan langsung ke API | HTTP 200, 874 kafe dari lima wilayah |
 | Android debug/release dan Flutter Web | Build berhasil |
 | Runtime Android | GPS, persistensi, edit/hapus, pengiriman dan ketukan notifikasi, serta Google Maps diperiksa |
-| Runtime Chromium | Pencarian/filter tanpa GET tambahan, reload Rencana, API 503, layar 320/1100 px, serta keyboard diperiksa |
+| Chromium | Alur lengkap Jelajahi hingga Rencana memakai satu GET. Uji 7 Desember juga meliputi pemuatan ulang, HTTP 503, layar 320/1100 px, dan papan ketik |
 
 Jumlah kafe mengikuti respons API pada saat pemeriksaan dan dapat berubah. Pengujian iOS dan ponsel fisik belum dilakukan. Langkah, bukti, dan batas pemeriksaan tersedia di [docs/PENGUJIAN.md](docs/PENGUJIAN.md).
 
@@ -210,7 +225,9 @@ Buka halaman / muat ulang
 ## Referensi
 
 - [Flutter: mengambil data dari internet](https://docs.flutter.dev/cookbook/networking/fetch-data)
-- [Flutter: FutureBuilder](https://api.flutter.dev/flutter/widgets/FutureBuilder-class.html)
+- [Flutter NavigationBar](https://api.flutter.dev/flutter/material/NavigationBar-class.html)
+- [Flutter Navigator](https://api.flutter.dev/flutter/widgets/Navigator-class.html)
+- [Flutter FutureBuilder](https://api.flutter.dev/flutter/widgets/FutureBuilder-class.html)
 - [Dart: asynchronous programming](https://dart.dev/libraries/async/async-await)
 - [http](https://pub.dev/packages/http)
 - [shared_preferences](https://pub.dev/packages/shared_preferences)
