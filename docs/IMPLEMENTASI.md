@@ -1,16 +1,16 @@
 # Catatan implementasi Titik Seduh UAS
 
-## Tambahan UAS, 6 Desember 2026
+## Pengembangan pada UAS
 
-Versi **1.1.0+2** pada repositori [ikwfahmi/titik-seduh-uas](https://github.com/ikwfahmi/titik-seduh-uas) menambah navigasi Rencana, lokasi perangkat, jarak garis lurus, urutan Terdekat, dan notifikasi kunjungan. Implementasi API dan Favorit UTS menjadi dasar. Laporan UAS meneruskan laporan UTS dengan uraian tambahan tersebut dan disimpan lokal bersama PDF serta sumbernya, tanpa diunggah ke GitHub. Dokumentasi teknis dan [bukti pengujian](PENGUJIAN.md) tetap tersedia di repositori.
+Versi **1.1.1+3** pada repositori [ikwfahmi/titik-seduh-uas](https://github.com/ikwfahmi/titik-seduh-uas) menambah navigasi Rencana, lokasi perangkat, jarak garis lurus, urutan Terdekat, dan notifikasi kunjungan. Halaman Rencana dapat dibuka dari Jelajahi maupun Favorit. Hasil pemeriksaan tersedia di [pengujian aplikasi](PENGUJIAN.md).
 
 `Coordinates` memvalidasi rentang dan angka finite. `Cafe.coordinates` menghasilkan null jika sumber tidak valid, termasuk untuk fallback tautan peta. `Coordinates.distanceTo()` memakai rumus Haversine melalui `dart:math` dengan jari-jari bumi 6.371.000 meter, sehingga model tetap dapat dipakai oleh pemeriksaan API melalui Dart CLI. `filterCafes(..., origin:)` mengurutkan jarak tanpa request HTTP tambahan; koordinat kosong ditempatkan terakhir. Geolocator dipakai oleh `LocationService.locate()` untuk memeriksa GPS/izin dan mengambil satu posisi, dengan batas waktu keseluruhan 20 detik. Home hanya memanggilnya ketika tombol lokasi ditekan, menyimpan posisi di memori, serta menampilkan waktu pengambilan dan keadaan gagal.
 
-`VisitPlan` menyimpan snapshot minimum Cafe, waktu UTC, ID alarm 32 bit positif, dan pilihan pengingat. `VisitStore` menggunakan kunci `titik_seduh_visit_plans`, terpisah dari favorit UTS. Satu kafe memiliki satu rencana. Store mengunci mutasi, menolak jadwal lampau, membatalkan alarm lama sebelum edit/hapus, dan memulihkannya jika persistensi gagal. Cache SharedPreferences dimuat ulang jika penulisan gagal karena plugin mengubah cache sebelum mengetahui hasil penulisan.
+`VisitPlan` menyimpan snapshot minimum Cafe, waktu UTC, ID alarm 32 bit positif, dan pilihan pengingat. `VisitStore` menggunakan kunci `titik_seduh_visit_plans`, terpisah dari favorit UTS. Satu kafe memiliki satu rencana. Store mengunci mutasi, menolak jadwal lampau, membatalkan alarm lama sebelum edit/hapus, dan memulihkannya jika persistensi gagal. Jika proses tulis gagal, `VisitStore` dan `FavoritesStore` memuat ulang cache `SharedPreferences` agar perubahan yang gagal tidak ikut terbaca saat data dibuka kembali.
 
 `NotificationService` menginisialisasi plugin tanpa prompt startup, memeriksa izin/pending alarm, serta menjadwalkan instant melalui `TZDateTime.from(..., UTC)`. Android memakai `inexactAllowWhileIdle` dan receiver boot. Refresh pemulihan memasang ulang seluruh rencana mendatang dengan ID yang sama, karena cache plugin dapat bertahan setelah force-stop menghapus alarm sistem. Rencana lampau tidak dijadwalkan ulang oleh Dart. Receiver bawaan Android dapat menyampaikan pengingat yang tertunda saat perangkat dihidupkan lagi; ini mengikuti kebijakan notifikasi inexact dan dijelaskan sebagai batasan.
 
-`VisitScreen` membaca store lokal secara mandiri dari Future daftar kafe, dengan pemeriksaan status tiap menit saat halaman dibuka. `showVisitEditor` dipakai oleh Detail dan Rencana, menggunakan pemilih tanggal/waktu Indonesia. `MapButton` menyatukan pembukaan peta dan opsi salin tautan. Mengetuk notifikasi menutup route di atas Home lalu membuka Rencana. Pada browser atau platform tanpa alarm, editor tetap menyimpan rencana dan menjelaskan batasan notifikasi.
+`VisitScreen` membaca store lokal secara mandiri dari Future daftar kafe, dengan pemeriksaan status tiap menit saat halaman dibuka. `showVisitEditor` dipakai oleh Detail dan Rencana, menggunakan pemilih tanggal dan waktu berbahasa Indonesia. Formulir mengatur detik dan pecahan detik ke nol agar waktu yang disimpan sesuai dengan menit yang dipilih. `MapButton` menyatukan pembukaan peta dan opsi salin tautan. Mengetuk notifikasi menutup route di atas Home lalu membuka Rencana. Pada browser atau platform tanpa alarm, editor tetap menyimpan rencana dan menjelaskan batasan notifikasi.
 
 Material diimpor melalui `material_ui` mengikuti deprecation SDK Flutter baru. Warna teks sekunder dan aksen diperkuat untuk kontras AA; identitas krem/cokelat, ilustrasi, dan tata letak UTS diteruskan. Android Gradle Plugin 9.1.1 memenuhi minimum Flutter 3.50.2; desugaring 2.1.4 dipakai untuk alarm. Build tool masih memberi peringatan dukungan versi mendatang pada Gradle/AGP/Kotlin yang tersedia, tanpa melewati validasi dependensi.
 
@@ -80,7 +80,7 @@ if (response.statusCode != 200) {
 final json = jsonDecode(utf8.decode(response.bodyBytes));
 ```
 
-Setelah validasi array dan objek, setiap elemen diteruskan ke `Cafe.fromJson`. Model mewajibkan ID dan nama yang valid, mengonversi angka dengan aman, memproses daftar fasilitas, serta memberi nilai kosong pada atribut opsional. Rating nol dianggap belum dinilai. Implementasi lengkap tersedia di `lib/models/cafe.dart` dan `lib/services/cafe_service.dart`.
+Setelah validasi array dan objek, setiap elemen diteruskan ke `Cafe.fromJson`. Model mewajibkan ID dan nama yang valid, mengonversi angka dengan aman, memproses daftar fasilitas, serta memberi nilai kosong pada atribut opsional. Aplikasi hanya menampilkan rating yang lebih besar dari 0 dan tidak melebihi 5. Nilai lain ditandai “Belum dinilai”. Jika isi kolom alamat mengulang kategori, model mengosongkan alamat. Detail menjelaskan bahwa alamat belum tersedia dan kartu rencana baru menampilkan wilayah. Implementasi lengkap tersedia di `lib/models/cafe.dart` dan `lib/services/cafe_service.dart`.
 
 ## Asynchronous programming dan FutureBuilder
 
@@ -101,13 +101,19 @@ setState(() {
   _cafes = request;
 });
 try {
-  await request;
+  final cafes = await request;
+  if (!mounted || _cafes != request) return;
+  if (_area != null && !cafes.any((cafe) => cafe.area == _area)) {
+    setState(() => _area = null);
+  }
 } catch (_) {
-  // FutureBuilder menampilkan error kepada pengguna.
+  /* Error ditampilkan oleh FutureBuilder. */
 }
 ```
 
 ## Pemrosesan di perangkat
+
+Jumlah wilayah pada Jelajahi mengikuti jumlah nilai `area` unik yang tidak kosong. Jika wilayah yang dipilih hilang setelah pemuatan ulang, `_reload` menghapus filter wilayah tersebut. Hanya hasil dari permintaan terbaru yang boleh mengubah filter.
 
 `filterCafes` menggabungkan pencarian tanpa membedakan huruf besar/kecil dengan filter wilayah, rating 4+, teks 24 jam, dan daftar favorit jika tab Favorit aktif. Hasil diurutkan pada salinan daftar sehingga respons asli tidak berubah. Rating yang sama diurutkan lagi menurut jumlah ulasan lalu ID agar hasil konsisten.
 

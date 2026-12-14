@@ -1,6 +1,6 @@
 # Hasil pengujian Titik Seduh UAS
 
-Pemeriksaan terakhir dilakukan pada **14 Desember 2026** dengan Flutter **3.50.2 stable**, Dart **3.14.2**, dan aplikasi **1.1.0+2**. Pengujian pada emulator Android API 34 dilakukan pada **7 Desember 2026**.
+Pemeriksaan terakhir dilakukan pada **14 Desember 2026** dengan Flutter **3.50.2 stable**, Dart **3.14.2**, dan aplikasi **1.1.1+3**. Pengujian mencakup Chromium, emulator Android API 34, dan ponsel Android 17 (API 37). Catatan 7 Desember memakai versi 1.1.0+2.
 
 ## Navigasi dari Jelajahi ke Rencana
 
@@ -11,9 +11,11 @@ Pada 14 Desember, Chromium menjalankan versi web pada ukuran 390 × 844 piksel d
 | 1. Buka [Jelajahi](screenshots/uas-08-web-jelajahi.png) | Aplikasi menampilkan 874 tempat dan tiga tab. |
 | 2. Ketuk [Rencana](screenshots/uas-09-web-rencana-kosong.png) | Halaman Rencana ngopi yang kosong menawarkan **Pilih kafe**. |
 | 3. Tekan **Pilih kafe** dan gunakan [lokasi uji](screenshots/uas-05-web-terdekat.png) | Jelajahi terbuka kembali. Urutan Terdekat menempatkan Breeze Bean Coffee di posisi pertama dengan jarak 268 m. |
-| 4. Buka [Detail](screenshots/uas-10-web-detail.png) | Nama, jarak, dan tombol **Atur kunjungan** terlihat. |
-| 5. Buka [editor](screenshots/uas-11-web-editor.png) dan simpan jadwal pukul 14.37 WIB | Pengingat sistem nonaktif di web. Setelah jadwal disimpan, editor tertutup dan Detail terlihat kembali. |
-| 6. Kembali dari Detail dan pilih [Rencana](screenshots/uas-06-web-rencana.png) | Satu kartu Breeze Bean Coffee memuat jadwal 14 Desember 2026 pukul 14.37 WIB, status tanpa pengingat, serta aksi ubah, hapus, dan peta. |
+| 4. Buka [Detail](screenshots/uas-10-web-detail.png) | Nama, jarak, dan tombol **Atur kunjungan** terlihat. Kategori “Kedai Kopi” tidak dipakai sebagai alamat. |
+| 5. Buka [editor](screenshots/uas-11-web-editor.png) dan simpan jadwal pukul 17.48 WIB | Pengingat sistem nonaktif di web. Setelah jadwal disimpan, editor tertutup dan Detail terlihat kembali. |
+| 6. Kembali dari Detail dan pilih [Rencana](screenshots/uas-06-web-rencana.png) | Satu kartu Breeze Bean Coffee memuat jadwal 14 Desember 2026 pukul 17.48 WIB, status tanpa pengingat, serta aksi ubah, hapus, dan peta. |
+
+Setelah enam langkah tersebut, pengujian menyimulasikan HTTP 503 untuk permintaan berikutnya. Setelah halaman dimuat ulang, Jelajahi menampilkan kode kesalahan dan tombol **Coba lagi**. Rencana tetap menampilkan Breeze Bean Coffee, Surabaya Pusat, dan waktu yang sama. Formulir **Ubah jadwal** dapat dibuka dan disimpan kembali. Setelah simulasi dihentikan, pemuatan ulang pada lebar 1.100 piksel menerima HTTP 200 dan menampilkan daftar dalam tiga kolom.
 
 [Pengujian widget](../test/uas_widget_test.dart) mengulangi alur ini memakai data terkendali dan layanan notifikasi tiruan. Pengujian juga memastikan status pengingat dan jumlah GET. Bukti pengiriman notifikasi pada emulator tercantum di bawah.
 
@@ -22,7 +24,7 @@ Pada 14 Desember, Chromium menjalankan versi web pada ukuran 390 × 844 piksel d
 | Pemeriksaan pada repositori UAS | Hasil aktual |
 | --- | --- |
 | `flutter analyze` | No issues found |
-| `flutter test` | Seluruh **56 test lulus**, termasuk dua regresi penutupan editor |
+| `flutter test` | Seluruh **60 pengujian lulus** |
 | `dart run tool/check_api.dart` | HTTP dan parsing model berhasil: **874 kafe, lima wilayah** |
 
 Jumlah kafe mengikuti keadaan API saat pemeriksaan dan dapat berubah. Pemeriksaan API menggunakan CafeService dan Cafe produksi, dengan keluaran:
@@ -42,15 +44,42 @@ HTTP dan parsing model berhasil: 874 kafe, 5 wilayah.
 
 Sumber test tersedia di [test/](../test/). Fake dan MockClient mengendalikan batas jaringan, penyimpanan, GPS, dan plugin agar kegagalan dapat direproduksi. Pengujian batas plugin memakai kanal tiruan; bukti pengiriman notifikasi Android dicatat terpisah di bawah.
 
+## Pemeriksaan setelah perbaikan 14 Desember
+
+| Kondisi uji | Hasil yang diamati |
+| --- | --- |
+| Alamat sama dengan kategori, termasuk saat kapitalisasi berbeda | Kategori tetap bisa dicari. Detail menampilkan “Alamat belum tersedia” dan kartu rencana baru memakai wilayah. |
+| Wilayah Timur hilang setelah pemuatan ulang | Ringkasan berubah dari dua wilayah menjadi satu. Filter Timur dihapus dan ketiga kafe dari respons kedua terlihat. |
+| Penyimpanan gagal saat menghapus Favorit | ID yang sebelumnya disimpan tetap terbaca setelah daftar dimuat ulang. |
+| Simpan waktu awal dari formulir | Detik dan pecahan detik bernilai nol sehingga jadwal sesuai menit pada formulir. |
+| Pindah dari Favorit ke Rencana saat HTTP 503 | Pengingat pada layanan tiruan dapat diaktifkan. Setelah data dibaca ulang, satu jadwal dengan waktu yang sama dan pengingat aktif tetap ada. |
+
 ## Build dan pemeriksaan runtime
 
 | Target terbaru | Status | Bukti |
 | --- | --- | --- |
 | Android debug | Lulus | 7 Desember, APK terpasang di emulator setelah perbaikan Escape. |
-| Android release | Lulus | 14 Desember, APK berhasil dibangun ulang dengan Gradle dalam mode luring. Pemasangan dan uji peta di emulator dilakukan 7 Desember. |
+| Android release | Lulus | 14 Desember, APK 1.1.1+3 berhasil dibangun dan dipasang di emulator serta ponsel fisik. |
 | Flutter Web | Lulus | 14 Desember, build berhasil dan alur enam langkah di atas diperiksa di Chromium. |
 
-Pada 7 Desember, unduhan mesin Flutter dari Google Storage sempat terhambat. Artefak resmi Flutter yang sudah tersimpan disajikan melalui server lokal sementara untuk mengisi cache Gradle. Pada 14 Desember, Gradle menggunakan kembali cache tersebut dalam mode luring. Petunjuk untuk menjalankan aplikasi di perangkat lain memakai sumber unduhan bawaan Flutter.
+Pada 7 Desember, unduhan mesin Flutter dari Google Storage sempat terhambat. Artefak resmi Flutter yang sudah tersimpan disajikan melalui server lokal sementara untuk mengisi cache Gradle. Pada 14 Desember, Gradle memakai salinan lokal artefak mesin Flutter yang sudah diverifikasi dari cache dalam mode luring. Petunjuk untuk menjalankan aplikasi di perangkat lain memakai sumber unduhan bawaan Flutter.
+
+### APK rilis di ponsel fisik pada 14 Desember 2026
+
+Android 17 menerima pembaruan dari 1.1.0+2 ke 1.1.1+3. Waktu instalasi awal tetap sama. Hasil SHA-256 APK yang terpasang cocok dengan berkas rilis lokal. Aplikasi terbuka dengan status `OK` dan memuat 874 tempat dari lima wilayah.
+
+Pada versi 1.1.0+2, posisi perangkat berhasil diperoleh dan urutan Terdekat aktif. Pada satu percobaan versi 1.1.1+3, lokasi belum diperoleh dalam 20 detik. Aplikasi menampilkan pesan untuk mencoba lagi dan kotak pencarian tetap tersedia. Pengujian juga menemukan alarm kunjungan di Android. Pengiriman notifikasi dan ketukan pada notifikasi diperiksa di emulator.
+
+### APK rilis di emulator API 34 pada 14 Desember 2026
+
+| Tindakan | Hasil |
+| --- | --- |
+| Menggunakan [posisi uji di Surabaya](screenshots/uas-01-terdekat-android.png) | Breeze Bean Coffee tampil pertama pada jarak 269 m. Detail menandai alamat sebagai belum tersedia. |
+| Menyimpan [kunjungan pukul 17.10](screenshots/uas-02-editor-android.png) | [Kartu Rencana](screenshots/uas-03-rencana-android.png) menampilkan Surabaya Pusat dan status Pengingat terjadwal. Android mencatat waktu alarm pukul 17.10.00,000 WIB. |
+| Menekan Home | Log Android mencatat notifikasi ID 2 pada pukul 17.11.13 WIB. [Panel notifikasi](screenshots/uas-04-notifikasi-android.png) menampilkan nama kafe dan teks “Rencana ngopimu sudah tiba.” |
+| Mengetuk notifikasi | [Rencana](screenshots/uas-12-notifikasi-dibuka-android.png) terbuka pada pukul 17.12 WIB. Kunjungan 17.10 ditandai sudah berlalu. |
+
+### Pengujian sebelumnya pada 7 Desember 2026
 
 Pemeriksaan Android pada 7 Desember dilakukan pada emulator **API 34**, menggunakan APK debug dan release. Pemasangan APK hasil build ulang mempertahankan rencana yang disimpan sebelumnya.
 
@@ -61,11 +90,9 @@ Pemeriksaan Android pada 7 Desember dilakukan pada emulator **API 34**, mengguna
 | Mengizinkan lokasi saat aplikasi digunakan | Posisi uji lintang -7.2756, bujur 112.7378 menghasilkan Breeze Bean Coffee dengan jarak garis lurus 269 m |
 | Membuka editor, memilih waktu 05.35 WIB, dan menyimpan pengingat | Rencana tersimpan; `dumpsys alarm` menunjukkan alarm Android terdaftar |
 | Membawa aplikasi ke latar belakang melalui HOME | Pengingat tampil sekitar 05.35.50 WIB, sekitar 50 detik setelah jadwal; `dumpsys notification` memuat NotificationRecord paket `com.example.uts`, ID 1, kanal `kunjungan_kafe` |
-| Membuka panel notifikasi | Judul aktual: “Waktunya singgah di Breeze Bean Coffee”, isi: “Kedai Kopi”, mengikuti alamat pada API |
+| Membuka panel notifikasi | Judul aktual: “Waktunya singgah di Breeze Bean Coffee”, isi: “Kedai Kopi”, sesuai data sebelum perbaikan alamat pada versi 1.1.1 |
 
 Waktu pengiriman adalah hasil pengamatan satu emulator. Android memakai `inexactAllowWhileIdle`; penundaan sistem tetap mungkin terjadi. Angka di atas tidak menjadi jaminan ketepatan waktu pada perangkat lain.
-
-Screenshot Android aktual disimpan di [screenshots/](screenshots/): `uas-01-terdekat-android.png`, `uas-02-editor-android.png`, `uas-03-rencana-android.png`, dan `uas-04-notifikasi-android.png`. Screenshot UTS tetap memakai nama awal. Gambar web dari alur 14 Desember tercantum pada tabel navigasi di atas.
 
 ### Interaksi di emulator dan Chromium pada 7 Desember 2026
 
@@ -83,7 +110,7 @@ Tabel berikut mencatat hasil tindakan pada runtime. Pemeriksaan keyboard terakhi
 
 Pengingat web dinonaktifkan dengan penjelasan batasan platform. Batal pada konfirmasi hapus mempertahankan rencana; Hapus menghilangkannya dari penyimpanan. Console dan page error kosong pada alur normal; error HTTP 503 hanya muncul pada skenario kegagalan yang sengaja disuntikkan.
 
-Pemeriksaan keyboard menemukan `isDismissible: false` menonaktifkan Escape pada editor. Setelah memakai perilaku penutupan bawaan Material, test regresi Escape berubah dari gagal menjadi lulus. Test penyimpanan tertunda membuktikan Escape, sentuhan di luar sheet, dan tombol kembali tetap diblokir oleh PopScope saat proses simpan berlangsung. Keseluruhan 56 test lulus; format 31 berkas Dart diperiksa tanpa perubahan tersisa.
+Pemeriksaan keyboard menemukan `isDismissible: false` menonaktifkan Escape pada editor. Setelah memakai perilaku penutupan bawaan Material, test regresi Escape berubah dari gagal menjadi lulus. Test penyimpanan tertunda membuktikan Escape, sentuhan di luar sheet, dan tombol kembali tetap diblokir oleh PopScope saat proses simpan berlangsung. Pemeriksaan format terbaru mencakup 31 berkas Dart tanpa perubahan tersisa.
 
 ## Dasar UTS dan regresi release terdahulu
 
@@ -106,7 +133,7 @@ flutter build apk --release
 flutter build web --no-web-resources-cdn
 ```
 
-Untuk Android, gunakan perangkat uji yang ditampilkan oleh `adb devices`:
+Untuk emulator Android, gunakan perangkat uji yang ditampilkan oleh `adb devices`. Langkah pemasangan di ponsel fisik tersedia di [README](../README.md#build-dan-pengujian).
 
 ```bash
 adb install -r build/app/outputs/flutter-apk/app-debug.apk
@@ -170,7 +197,7 @@ Gate keseluruhan **PASS**. Setiap baris menyebut bukti source, test, atau runtim
 | R-32, keyboard/fokus | PASS | Chromium: Tab/Shift+Tab berpindah antara input/tombol, Enter/Space mengaktifkan kontrol, Escape menutup Tentang/editor; border fokus input dan kontrol aktif diperiksa. Penutupan saat simpan ditolak pada test regresi. |
 | R-33, implementasi langsung | PASS | Fitur ditulis langsung pada source `lib/`; ilustrasi lokal pada [CoffeeArt](../lib/widgets/coffee_art.dart) dan widget Material membentuk UI aplikasi. |
 | R-34, tema yang dikirim | PASS | Satu AppTheme.light dipakai oleh MaterialApp dan suite layout; tidak ada mode kedua yang belum disiapkan. |
-| R-35, verifikasi penyerahan | PASS | Analyze bersih, 56 test lulus, API asli, build debug/release/web, dan daftar tindakan Android/Chromium di atas berhasil. Console alur normal tidak berisi error; notifikasi Android diterima ketika aplikasi di latar belakang. |
+| R-35, verifikasi penyerahan | PASS | Analyze bersih, 60 pengujian lulus, API asli, build debug/release/web, dan daftar tindakan Android/Chromium di atas berhasil. Console alur normal tidak berisi error; notifikasi Android diterima ketika aplikasi di latar belakang. |
 | R-36, klaim | PASS | Dokumen membedakan hasil terukur, batasan platform, dan pemeriksaan yang menunggu; tidak ada klaim keamanan, sertifikasi, pelanggan, atau performa buatan pada UI. |
 | R-37, arah desain | PASS | Persetujuan dan arah krem/cokelat UTS beserta ketiga dial tercatat dalam rancangan sebelum implementasi. |
 | R-38, konten nyata | PASS | Informasi kafe memakai API; [model](../lib/models/cafe.dart) mempertahankan data opsional yang kosong, dan ilustrasi disebut dekoratif. Data fake terbatas pada test. |
@@ -197,10 +224,10 @@ Gate keseluruhan **PASS**. Setiap baris menyebut bukti source, test, atau runtim
 | C-2, fungsi lengkap | PASS | Alur dan kontrol pada R-26/R-35 mempunyai hasil runtime yang dicatat; penutupan keyboard diperbaiki dan diuji regresi. |
 | C-3, isi menentukan susunan | PASS | Bagian aplikasi berasal dari pencarian kafe, informasi kafe, Favorit, dan rencana kunjungan; tidak ada bagian marketing pengisi. |
 | C-4, ketahanan | PASS | Test kosong/loading/error, API gagal, 320/1100 px, dan teks 2× lulus; runtime offline, keyboard, persistensi, serta kegagalan API diperiksa. |
-| C-5, bukti klaim | PASS | Hasil API, 56 test, status build, serta waktu notifikasi dipisahkan menurut bukti; fake diberi lingkup test dan tidak disajikan sebagai data produksi. |
+| C-5, bukti klaim | PASS | Hasil API, 60 pengujian, status build, serta waktu notifikasi dipisahkan menurut bukti; fake diberi lingkup test dan tidak disajikan sebagai data produksi. |
 
 ## Batas pemeriksaan
 
-Target runtime adalah emulator Android API 34 dan Flutter Web. Build/runtime iOS, macOS, Windows, serta pengujian pada ponsel fisik belum dilakukan. Konfigurasi iOS disiapkan pada source. Pengingat browser terjadwal tidak diimplementasikan.
+Aplikasi diuji di emulator Android API 34, ponsel Android API 37, dan Chromium. Pengujian iOS, macOS, dan Windows belum dilakukan. Konfigurasi iOS disiapkan pada source. Pengingat browser terjadwal tidak diimplementasikan.
 
 Jarak merupakan garis lurus menuju dataset kafe Surabaya. Favorit/rencana hanya tersimpan pada perangkat atau browser yang sama. Pemeriksaan source dan widget membantu menilai keterbacaan serta semantics, tetapi tidak menjadi audit aksesibilitas menyeluruh. Tidak ada pengukuran performa lapangan, audit backend API, atau jaminan kebenaran isi data penyedia API.

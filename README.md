@@ -1,6 +1,6 @@
 # Titik Seduh UAS
 
-Aplikasi Flutter untuk menelusuri kafe Surabaya, menyimpan favorit, melihat perkiraan jarak, dan mengatur kunjungan dengan pengingat lokal. Versi **1.1.0+2** pada repositori [ikwfahmi/titik-seduh-uas](https://github.com/ikwfahmi/titik-seduh-uas) melanjutkan aplikasi Titik Seduh dari UTS untuk **Pemrograman Mobile kelas C** dan **Praktikum Pemrograman Mobile kelas H**.
+Aplikasi Flutter untuk menelusuri kafe Surabaya, menyimpan favorit, melihat perkiraan jarak, dan mengatur kunjungan dengan pengingat lokal. Versi **1.1.1+3** pada repositori [ikwfahmi/titik-seduh-uas](https://github.com/ikwfahmi/titik-seduh-uas) melanjutkan aplikasi Titik Seduh dari UTS untuk **Pemrograman Mobile kelas C** dan **Praktikum Pemrograman Mobile kelas H**.
 
 ## Halaman baru di UAS
 
@@ -18,7 +18,7 @@ Alur ini direkam di Chromium pada 14 Desember 2026 dengan ukuran layar 390 × 84
 
 ## Tampilan Android
 
-Tangkapan layar berikut diambil dari aplikasi Android pada emulator **API 34**, menggunakan data API asli. Lokasi emulator digunakan untuk pengujian jarak.
+Tangkapan layar berikut berasal dari APK rilis **1.1.1+3** di emulator Android **API 34** pada 14 Desember 2026. Aplikasi memakai data API asli dan posisi uji di Surabaya.
 
 | Lokasi dan kafe terdekat | Atur kunjungan |
 | --- | --- |
@@ -28,7 +28,7 @@ Tangkapan layar berikut diambil dari aplikasi Android pada emulator **API 34**, 
 | --- | --- |
 | ![Rencana kunjungan tersimpan dengan aksi ubah jadwal dan buka peta](docs/screenshots/uas-03-rencana-android.png) | ![Pengingat Titik Seduh diterima di panel notifikasi Android](docs/screenshots/uas-04-notifikasi-android.png) |
 
-Notifikasi pada screenshot diterima ketika aplikasi berada di latar belakang. Mengetuknya membuka halaman Rencana. Waktu pengiriman mengikuti kebijakan sistem. Alarm Android tidak menjamin ketepatan sampai detik tertentu.
+Untuk kunjungan pukul 17.10 WIB, Android menampilkan pengingat pukul 17.11.13 saat aplikasi berada di latar belakang. Ketukan pada notifikasi [membuka Rencana](docs/screenshots/uas-12-notifikasi-dibuka-android.png). Waktu pengiriman mengikuti kebijakan sistem.
 
 ## Tampilan web pada layar lebar
 
@@ -77,7 +77,7 @@ Penolakan izin lokasi tetap memungkinkan pencarian biasa. Penolakan izin notifik
 
 | Platform | Kemampuan | Status pemeriksaan |
 | --- | --- | --- |
-| Android | Penelusuran, Favorit, GPS, Rencana, dan pengingat lokal | APK debug/release dan runtime emulator API 34 diperiksa |
+| Android | Penelusuran, Favorit, GPS, Rencana, dan pengingat lokal | APK rilis diuji pada emulator API 34 dan ponsel Android 17 (API 37) |
 | Web | Penelusuran, Favorit, lokasi pada HTTPS/localhost, dan Rencana; tanpa pengingat terjadwal | Build dan runtime Chromium diperiksa |
 | iOS | Konfigurasi lokasi dan notifikasi telah disiapkan | Build/runtime belum diuji |
 
@@ -129,18 +129,19 @@ Koneksi internet diperlukan untuk mengambil daftar kafe dan membuka peta. Manife
 
 ## Build dan pengujian
 
-Pemeriksaan **14 Desember 2026** mencakup analisis, pengujian otomatis, API, APK rilis, dan versi web. Hasil emulator Android dan APK debug berasal dari **7 Desember 2026**.
+Pemeriksaan **14 Desember 2026** mencakup analisis, pengujian otomatis, API, APK rilis, dan versi web. Uji APK debug dan beberapa skenario emulator dilakukan pada **7 Desember 2026**.
 
 | Pemeriksaan | Hasil |
 | --- | --- |
 | `flutter analyze` | Tidak ada isu analisis |
-| `flutter test` | Seluruh **56 pengujian lulus**, termasuk navigasi dari Rencana kosong hingga jadwal tersimpan |
+| `flutter test` | Seluruh **60 pengujian lulus**, termasuk navigasi dari Favorit ke Rencana saat API gagal |
 | Permintaan langsung ke API | HTTP 200, 874 kafe dari lima wilayah |
 | Android debug/release dan Flutter Web | Build berhasil |
-| Runtime Android | GPS, persistensi, edit/hapus, pengiriman dan ketukan notifikasi, serta Google Maps diperiksa |
-| Chromium | Alur lengkap Jelajahi hingga Rencana memakai satu GET. Uji 7 Desember juga meliputi pemuatan ulang, HTTP 503, layar 320/1100 px, dan papan ketik |
+| Emulator Android API 34 | Lokasi, penyimpanan, ubah dan hapus jadwal, pengiriman dan ketukan notifikasi, serta Google Maps diperiksa |
+| Ponsel Android 17 | APK diperbarui tanpa mencopot aplikasi. Versi dan SHA-256 cocok, daftar kafe tampil dan Android mencatat alarm kunjungan. Pengiriman notifikasi diuji di emulator. |
+| Chromium | Alur Jelajahi hingga Rencana memakai satu GET. Jadwal masih dapat dibuka dan disimpan kembali setelah pemuatan ulang dengan simulasi HTTP 503 |
 
-Jumlah kafe mengikuti respons API pada saat pemeriksaan dan dapat berubah. Pengujian iOS dan ponsel fisik belum dilakukan. Langkah, bukti, dan batas pemeriksaan tersedia di [docs/PENGUJIAN.md](docs/PENGUJIAN.md).
+Jumlah kafe mengikuti respons API pada saat pemeriksaan dan dapat berubah. Pengujian iOS belum dilakukan. Langkah, bukti, dan batas pemeriksaan tersedia di [docs/PENGUJIAN.md](docs/PENGUJIAN.md).
 
 ```bash
 flutter analyze
@@ -152,6 +153,16 @@ flutter build web --no-web-resources-cdn
 ```
 
 APK dihasilkan pada `build/app/outputs/flutter-apk/app-debug.apk` dan `build/app/outputs/flutter-apk/app-release.apk`. Build release masih menggunakan debug signing untuk pengembangan; signing distribusi belum disiapkan. Output web berada pada `build/web/`.
+
+Untuk memasang APK rilis pada satu ponsel Android yang sudah terhubung melalui ADB, jalankan perintah berikut dari direktori proyek.
+
+```bash
+adb devices
+adb install -r build/app/outputs/flutter-apk/app-release.apk
+adb shell am start -W -n com.example.uts/.MainActivity
+```
+
+Opsi `-r` mempertahankan data saat memperbarui aplikasi dengan tanda tangan yang sama.
 
 ## API dan alur data
 
@@ -218,7 +229,7 @@ Buka halaman / muat ulang
 
 - Jam operasional mengikuti teks API, bukan status buka real time. Filter 24 jam mencocokkan teks “24 jam” dan mengecualikan kafe berstatus tutup sementara.
 - Harga, fasilitas, deskripsi, atau informasi lain dapat kosong. Aplikasi tidak mengarang informasi pengganti.
-- Beberapa alamat dari API masih berupa kategori tempat. Data sumber tetap ditampilkan, dengan peta untuk pemeriksaan lebih lanjut.
+- Jika kolom alamat mengulang kategori tempat, Detail menampilkan “Alamat belum tersedia”. Kartu kunjungan baru menampilkan wilayah kafe. Tombol peta tetap tersedia jika ada tautan atau koordinat yang valid.
 - Rating, status verifikasi, dan tanggal verifikasi mengikuti sumber API; badge bukan klaim verifikasi mandiri pengembang.
 - SharedPreferences digunakan untuk penyimpanan lokal sederhana, tanpa transaksi database atau jaminan durabilitas setelah perangkat kehilangan daya.
 
